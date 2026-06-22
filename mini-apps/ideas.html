@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Генератор идей</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+    min-height: 100vh;
+    padding: 24px 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .back { align-self: flex-start; color: rgba(255,255,255,0.8); text-decoration: none; font-size: 14px; margin-bottom: 16px; }
+  .back:hover { color: white; }
+  .container { max-width: 480px; width: 100%; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+  h1 { font-size: 24px; color: #333; margin-bottom: 6px; text-align: center; }
+  .subtitle { text-align: center; color: #aaa; font-size: 13px; margin-bottom: 24px; }
+
+  .idea-card {
+    background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+    border-radius: 18px;
+    padding: 28px 24px;
+    text-align: center;
+    margin-bottom: 20px;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .idea-emoji { font-size: 48px; }
+  .idea-text { font-size: 20px; font-weight: 700; color: white; line-height: 1.3; }
+  .idea-tag { font-size: 12px; color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; }
+
+  .gen-btn {
+    display: block; width: 100%; padding: 16px;
+    background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+    color: white; border: none; border-radius: 14px;
+    font-size: 17px; font-weight: 700; cursor: pointer;
+    font-family: inherit; margin-bottom: 16px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .gen-btn:hover { opacity: 0.88; }
+  .gen-btn:active { transform: scale(0.98); }
+
+  .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; justify-content: center; }
+  .filter-btn { padding: 7px 14px; border: 2px solid #e0e0e0; border-radius: 20px; background: white; font-size: 13px; cursor: pointer; color: #666; font-family: inherit; transition: all 0.2s; }
+  .filter-btn.active { border-color: #a18cd1; background: #f3efff; color: #a18cd1; font-weight: 600; }
+
+  .add-section { border-top: 1px solid #f0f0f0; padding-top: 18px; }
+  .add-title { font-size: 13px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .add-form { display: flex; gap: 8px; margin-bottom: 8px; }
+  .add-form input, .add-form select { padding: 10px 12px; border: 2px solid #eee; border-radius: 12px; font-size: 14px; outline: none; font-family: inherit; }
+  .add-form input { flex: 1; }
+  .add-form input:focus, .add-form select:focus { border-color: #a18cd1; }
+  .add-form button { background: #a18cd1; color: white; border: none; padding: 0 16px; border-radius: 12px; font-size: 20px; cursor: pointer; }
+  .add-form button:hover { background: #8b70c0; }
+  .my-ideas { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+  .my-idea { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f8f8ff; border-radius: 10px; font-size: 14px; }
+  .my-idea-text { flex: 1; color: #333; }
+  .my-idea-del { background: transparent; border: none; color: #ddd; cursor: pointer; font-size: 15px; }
+  .my-idea-del:hover { color: #e74c3c; }
+  .saved-count { font-size: 12px; color: #aaa; text-align: center; margin-top: 6px; }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Назад</a>
+<div class="container">
+  <h1>💡 Генератор идей</h1>
+  <div class="subtitle">Не знаешь чем заняться? Жми!</div>
+
+  <div class="idea-card" id="idea-card">
+    <div class="idea-emoji" id="idea-emoji">✨</div>
+    <div class="idea-text" id="idea-text">Нажми кнопку — получи идею!</div>
+    <div class="idea-tag" id="idea-tag"></div>
+  </div>
+
+  <button class="gen-btn" id="gen-btn">🎲 Новая идея!</button>
+
+  <div class="filter-row">
+    <button class="filter-btn active" data-cat="all">Все</button>
+    <button class="filter-btn" data-cat="active">💪 Активное</button>
+    <button class="filter-btn" data-cat="home">🏠 Дома</button>
+    <button class="filter-btn" data-cat="creative">🎨 Творчество</button>
+    <button class="filter-btn" data-cat="social">👯 Общение</button>
+    <button class="filter-btn" data-cat="selfcare">🧖 Уход за собой</button>
+  </div>
+
+  <div class="add-section">
+    <div class="add-title">Свои идеи</div>
+    <form class="add-form" id="add-form">
+      <input type="text" id="my-input" placeholder="Своя идея..." maxlength="50" required>
+      <select id="my-cat">
+        <option value="active">💪</option>
+        <option value="home">🏠</option>
+        <option value="creative">🎨</option>
+        <option value="social">👯</option>
+        <option value="selfcare">🧖</option>
+      </select>
+      <button type="submit">+</button>
+    </form>
+    <div class="my-ideas" id="my-ideas"></div>
+    <div class="saved-count" id="saved-count"></div>
+  </div>
+</div>
+
+<script>
+  const BUILT_IN = [
+    { text: 'Сходи на прогулку в парк', emoji: '🌳', cat: 'active' },
+    { text: 'Сделай 20 минут зарядки', emoji: '🏋️', cat: 'active' },
+    { text: 'Попробуй новый маршрут для прогулки', emoji: '🗺️', cat: 'active' },
+    { text: 'Займись растяжкой под музыку', emoji: '🧘', cat: 'active' },
+    { text: 'Потанцуй дома 10 минут', emoji: '💃', cat: 'active' },
+    { text: 'Прибери один ящик или полку', emoji: '🗄️', cat: 'home' },
+    { text: 'Приготовь что-то новое', emoji: '👩‍🍳', cat: 'home' },
+    { text: 'Пересади или полей цветы', emoji: '🌿', cat: 'home' },
+    { text: 'Устрой генеральную уборку одной комнаты', emoji: '🧹', cat: 'home' },
+    { text: 'Сделай уютный вечер со свечами', emoji: '🕯️', cat: 'home' },
+    { text: 'Порисуй что угодно', emoji: '🎨', cat: 'creative' },
+    { text: 'Напиши страницу мыслей в дневник', emoji: '✍️', cat: 'creative' },
+    { text: 'Сфотографируй что-то красивое', emoji: '📷', cat: 'creative' },
+    { text: 'Послушай новый плейлист', emoji: '🎵', cat: 'creative' },
+    { text: 'Посмотри вдохновляющий фильм', emoji: '🎬', cat: 'creative' },
+    { text: 'Позвони подруге', emoji: '📞', cat: 'social' },
+    { text: 'Напиши кому-то приятное сообщение', emoji: '💌', cat: 'social' },
+    { text: 'Сходи в кафе с кем-нибудь', emoji: '☕', cat: 'social' },
+    { text: 'Запланируй встречу с друзьями', emoji: '🥳', cat: 'social' },
+    { text: 'Сделай маску для лица', emoji: '🧖', cat: 'selfcare' },
+    { text: 'Прими ванну с пеной', emoji: '🛁', cat: 'selfcare' },
+    { text: 'Почитай книгу или журнал', emoji: '📚', cat: 'selfcare' },
+    { text: 'Сделай маникюр дома', emoji: '💅', cat: 'selfcare' },
+    { text: 'Ляг спать пораньше сегодня', emoji: '😴', cat: 'selfcare' },
+    { text: 'Посмотри любимый сериал', emoji: '📺', cat: 'selfcare' },
+  ];
+
+  const STORE = 'ideasData';
+  let myIdeas = JSON.parse(localStorage.getItem(STORE) || '[]');
+  function save() { localStorage.setItem(STORE, JSON.stringify(myIdeas)); }
+
+  let filterCat = 'all';
+  const CAT_LABELS = { active:'💪 Активное', home:'🏠 Дома', creative:'🎨 Творчество', social:'👯 Общение', selfcare:'🧖 Уход за собой' };
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterCat = btn.dataset.cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  document.getElementById('gen-btn').addEventListener('click', generate);
+
+  function generate() {
+    const allIdeas = [...BUILT_IN, ...myIdeas.map(i => ({ ...i }))];
+    const pool = filterCat === 'all' ? allIdeas : allIdeas.filter(i => i.cat === filterCat);
+    if (pool.length === 0) return;
+    const card = document.getElementById('idea-card');
+    card.style.opacity = '0';
+    card.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+      const idea = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('idea-emoji').textContent = idea.emoji || '💡';
+      document.getElementById('idea-text').textContent = idea.text;
+      document.getElementById('idea-tag').textContent = CAT_LABELS[idea.cat] || '';
+      card.style.transition = 'all 0.3s';
+      card.style.opacity = '1';
+      card.style.transform = 'scale(1)';
+    }, 150);
+  }
+
+  function renderMyIdeas() {
+    const el = document.getElementById('my-ideas');
+    const cnt = document.getElementById('saved-count');
+    el.innerHTML = '';
+    if (myIdeas.length === 0) { cnt.textContent = ''; return; }
+    cnt.textContent = `${myIdeas.length} своих идей`;
+    myIdeas.forEach((idea, i) => {
+      const div = document.createElement('div');
+      div.className = 'my-idea';
+      div.innerHTML = `<span>${idea.emoji || '💡'}</span><span class="my-idea-text"></span><button class="my-idea-del">✕</button>`;
+      div.querySelector('.my-idea-text').textContent = idea.text;
+      div.querySelector('.my-idea-del').addEventListener('click', () => {
+        myIdeas.splice(i,1); save(); renderMyIdeas();
+      });
+      el.appendChild(div);
+    });
+  }
+
+  const CAT_EMOJIS = { active:'💪', home:'🏠', creative:'🎨', social:'👯', selfcare:'🧖' };
+  document.getElementById('add-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = document.getElementById('my-input').value.trim();
+    const cat = document.getElementById('my-cat').value;
+    if (!text) return;
+    myIdeas.push({ text, cat, emoji: CAT_EMOJIS[cat] || '💡' });
+    document.getElementById('my-input').value = '';
+    save(); renderMyIdeas();
+  });
+
+  renderMyIdeas();
+</script>
+</body>
+</html>

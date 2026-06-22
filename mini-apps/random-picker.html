@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Случайный выбор</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #fa709a, #fee140);
+    min-height: 100vh;
+    padding: 24px 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .back { align-self: flex-start; color: rgba(255,255,255,0.8); text-decoration: none; font-size: 14px; margin-bottom: 16px; }
+  .back:hover { color: white; }
+  .container { max-width: 480px; width: 100%; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+  h1 { font-size: 24px; color: #333; margin-bottom: 20px; text-align: center; }
+
+  .wheel-wrap {
+    position: relative;
+    width: 260px;
+    height: 260px;
+    margin: 0 auto 24px;
+  }
+  canvas { border-radius: 50%; box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+  .wheel-arrow {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 30px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    z-index: 10;
+  }
+
+  .spin-btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #fa709a, #fee140);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 20px;
+    font-family: inherit;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .spin-btn:hover { opacity: 0.9; }
+  .spin-btn:active { transform: scale(0.98); }
+  .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .result {
+    text-align: center;
+    min-height: 50px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .result-text {
+    font-size: 22px;
+    font-weight: 800;
+    color: #333;
+    background: #fff8e7;
+    padding: 12px 24px;
+    border-radius: 14px;
+    border: 3px solid #fee140;
+    display: none;
+    animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .add-form { display: flex; gap: 8px; margin-bottom: 12px; }
+  .add-form input { flex: 1; padding: 11px 14px; border: 2px solid #eee; border-radius: 12px; font-size: 15px; outline: none; font-family: inherit; }
+  .add-form input:focus { border-color: #fa709a; }
+  .add-form button { background: #fa709a; color: white; border: none; padding: 0 18px; border-radius: 12px; font-size: 22px; cursor: pointer; }
+  .add-form button:hover { background: #e05588; }
+
+  .options-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
+  .option-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; background: #f8f9fa; border-radius: 10px;
+    font-size: 15px; color: #333;
+  }
+  .option-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .option-name { flex: 1; }
+  .option-del { background: transparent; border: none; color: #ddd; cursor: pointer; font-size: 16px; }
+  .option-del:hover { color: #e74c3c; }
+  .empty { text-align: center; color: #bbb; font-style: italic; padding: 16px; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .preset-btn { padding: 6px 12px; background: #f0f0f0; border: none; border-radius: 8px; font-size: 12px; cursor: pointer; color: #555; font-family: inherit; }
+  .preset-btn:hover { background: #e0e0e0; }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Назад</a>
+<div class="container">
+  <h1>🎰 Случайный выбор</h1>
+
+  <div class="wheel-wrap">
+    <div class="wheel-arrow">▼</div>
+    <canvas id="wheel" width="260" height="260"></canvas>
+  </div>
+
+  <div class="result"><div class="result-text" id="result-text"></div></div>
+
+  <button class="spin-btn" id="spin-btn">🎲 Крутить!</button>
+
+  <div class="preset-row">
+    <button class="preset-btn" data-preset="food">🍕 Что поесть</button>
+    <button class="preset-btn" data-preset="activity">🎯 Досуг</button>
+    <button class="preset-btn" data-preset="yesno">✅ Да или Нет</button>
+  </div>
+
+  <form class="add-form" id="add-form">
+    <input type="text" id="option-input" placeholder="Добавь вариант..." maxlength="30" required>
+    <button type="submit">+</button>
+  </form>
+  <div class="options-list" id="options-list"></div>
+</div>
+
+<script>
+  const PRESETS = {
+    food: ['🍕 Пицца', '🍜 Паста', '🍱 Суши', '🥗 Салат', '🍔 Бургер', '🥘 Суп'],
+    activity: ['📺 Смотреть сериал', '📚 Почитать', '🚶 Прогуляться', '🎮 Поиграть', '🧘 Йога', '☕ Кофе с подругой'],
+    yesno: ['✅ Да', '❌ Нет'],
+  };
+  const COLORS = ['#fa709a','#fee140','#43e97b','#4facfe','#f093fb','#f5576c','#667eea','#11998e','#fc5c7d','#6a3093'];
+
+  const STORE = 'pickerData';
+  let options = JSON.parse(localStorage.getItem(STORE) || '["🍕 Пицца","🏠 Дома","🚶 Прогулка","☕ Кафе"]');
+  function save() { localStorage.setItem(STORE, JSON.stringify(options)); }
+
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const spinBtn = document.getElementById('spin-btn');
+  const resultText = document.getElementById('result-text');
+
+  let spinning = false;
+  let currentAngle = 0;
+
+  function drawWheel(angle = 0) {
+    ctx.clearRect(0, 0, 260, 260);
+    if (options.length === 0) {
+      ctx.fillStyle = '#f0f0f0';
+      ctx.beginPath(); ctx.arc(130,130,120,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#aaa'; ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Добавь варианты', 130, 134);
+      return;
+    }
+    const slice = (Math.PI * 2) / options.length;
+    options.forEach((opt, i) => {
+      const start = angle + i * slice;
+      const end = start + slice;
+      ctx.beginPath();
+      ctx.moveTo(130, 130);
+      ctx.arc(130, 130, 120, start, end);
+      ctx.fillStyle = COLORS[i % COLORS.length];
+      ctx.fill();
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(130, 130);
+      ctx.rotate(start + slice / 2);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'white';
+      ctx.font = `bold ${options.length > 8 ? 11 : 13}px sans-serif`;
+      const label = opt.length > 14 ? opt.slice(0,13) + '…' : opt;
+      ctx.shadowColor = 'rgba(0,0,0,0.3)';
+      ctx.shadowBlur = 3;
+      ctx.fillText(label, 108, 5);
+      ctx.restore();
+    });
+    // center circle
+    ctx.beginPath();
+    ctx.arc(130,130,18,0,Math.PI*2);
+    ctx.fillStyle = 'white';
+    ctx.fill();
+  }
+
+  function spin() {
+    if (spinning || options.length < 2) return;
+    spinning = true;
+    spinBtn.disabled = true;
+    resultText.style.display = 'none';
+    const totalRotation = Math.PI * 2 * (5 + Math.random() * 5);
+    const duration = 3000 + Math.random() * 1500;
+    const start = performance.now();
+    const startAngle = currentAngle;
+
+    function easeOut(t) { return 1 - Math.pow(1-t, 3); }
+
+    function frame(now) {
+      const elapsed = now - start;
+      const t = Math.min(elapsed / duration, 1);
+      currentAngle = startAngle + totalRotation * easeOut(t);
+      drawWheel(currentAngle);
+      if (t < 1) { requestAnimationFrame(frame); return; }
+      spinning = false;
+      spinBtn.disabled = false;
+      const slice = (Math.PI * 2) / options.length;
+      const normalized = (((-currentAngle - Math.PI / 2) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const idx = Math.floor(normalized / slice) % options.length;
+      const winner = options[idx];
+      resultText.textContent = '🎉 ' + winner;
+      resultText.style.display = 'inline-block';
+    }
+    requestAnimationFrame(frame);
+  }
+
+  spinBtn.addEventListener('click', spin);
+
+  function renderOptions() {
+    const el = document.getElementById('options-list');
+    if (options.length === 0) { el.innerHTML = '<div class="empty">Добавь варианты для выбора</div>'; drawWheel(currentAngle); return; }
+    el.innerHTML = '';
+    options.forEach((opt, i) => {
+      const div = document.createElement('div');
+      div.className = 'option-item';
+      div.innerHTML = `
+        <div class="option-dot" style="background:${COLORS[i%COLORS.length]}"></div>
+        <span class="option-name"></span>
+        <button class="option-del">✕</button>
+      `;
+      div.querySelector('.option-name').textContent = opt;
+      div.querySelector('.option-del').addEventListener('click', () => {
+        options.splice(i,1); save(); renderOptions();
+      });
+      el.appendChild(div);
+    });
+    drawWheel(currentAngle);
+  }
+
+  document.getElementById('add-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const val = document.getElementById('option-input').value.trim();
+    if (!val) return;
+    options.push(val);
+    document.getElementById('option-input').value = '';
+    save(); renderOptions();
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      options = [...PRESETS[btn.dataset.preset]];
+      save(); renderOptions();
+    });
+  });
+
+  renderOptions();
+</script>
+</body>
+</html>

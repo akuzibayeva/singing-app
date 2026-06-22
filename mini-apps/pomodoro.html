@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Помодоро</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 15px;
+    color: white;
+  }
+  .back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.8); text-decoration: none; font-size: 14px; margin-bottom: 20px; }
+  .back:hover { color: white; }
+  h1 { font-size: 28px; margin-bottom: 6px; text-align: center; }
+  .mode-tabs { display: flex; gap: 8px; margin-bottom: 40px; background: rgba(0,0,0,0.2); padding: 5px; border-radius: 14px; }
+  .mode-tab { padding: 8px 20px; border-radius: 10px; border: none; color: rgba(255,255,255,0.7); background: transparent; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .mode-tab.active { background: rgba(255,255,255,0.25); color: white; }
+
+  .ring-wrap { position: relative; width: 240px; height: 240px; margin: 0 auto 30px; }
+  svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: rgba(255,255,255,0.15); stroke-width: 14; }
+  .ring-progress { fill: none; stroke: white; stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .ring-time {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .time-display { font-size: 52px; font-weight: 800; letter-spacing: -2px; }
+  .time-label { font-size: 14px; opacity: 0.7; margin-top: 4px; }
+
+  .controls { display: flex; gap: 12px; margin-bottom: 30px; }
+  .btn { padding: 14px 28px; border-radius: 14px; border: none; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+  .btn-main { background: white; color: #e74c3c; }
+  .btn-main:hover { transform: scale(1.05); }
+  .btn-reset { background: rgba(255,255,255,0.2); color: white; }
+  .btn-reset:hover { background: rgba(255,255,255,0.3); }
+
+  .sessions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 30px; }
+  .session-dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,0.3); }
+  .session-dot.done { background: white; }
+
+  .task-label {
+    background: rgba(0,0,0,0.2);
+    border-radius: 14px;
+    padding: 16px 20px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+  }
+  .task-label p { opacity: 0.7; font-size: 13px; margin-bottom: 8px; }
+  .task-label input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255,255,255,0.4);
+    color: white;
+    font-size: 16px;
+    font-family: inherit;
+    width: 100%;
+    text-align: center;
+    outline: none;
+    padding: 4px 0;
+  }
+  .task-label input::placeholder { color: rgba(255,255,255,0.4); }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Назад</a>
+<h1>🍅 Таймер Помодоро</h1>
+
+<div class="mode-tabs">
+  <button class="mode-tab active" data-mode="work" data-mins="25">Работа 25м</button>
+  <button class="mode-tab" data-mode="short" data-mins="5">Перерыв 5м</button>
+  <button class="mode-tab" data-mode="long" data-mins="15">Длинный 15м</button>
+</div>
+
+<div class="ring-wrap">
+  <svg viewBox="0 0 240 240" width="240" height="240">
+    <circle class="ring-bg" cx="120" cy="120" r="106"/>
+    <circle class="ring-progress" id="ring" cx="120" cy="120" r="106" stroke-dasharray="666" stroke-dashoffset="0"/>
+  </svg>
+  <div class="ring-time">
+    <div class="time-display" id="time-display">25:00</div>
+    <div class="time-label" id="time-label">Время работать!</div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-main" id="main-btn">▶ Старт</button>
+  <button class="btn btn-reset" id="reset-btn">↺ Сброс</button>
+</div>
+
+<div class="sessions" id="sessions"></div>
+
+<div class="task-label">
+  <p>Над чем работаешь?</p>
+  <input type="text" id="task-input" placeholder="Напиши задачу...">
+</div>
+
+<script>
+  const CIRCUMFERENCE = 2 * Math.PI * 106;
+  const ring = document.getElementById('ring');
+  const timeDisplay = document.getElementById('time-display');
+  const timeLabel = document.getElementById('time-label');
+  const mainBtn = document.getElementById('main-btn');
+  const resetBtn = document.getElementById('reset-btn');
+  const sessionsEl = document.getElementById('sessions');
+
+  const MODES = { work: 25*60, short: 5*60, long: 15*60 };
+  const LABELS = { work: 'Время работать!', short: 'Перерыв!', long: 'Длинный перерыв' };
+
+  let mode = 'work';
+  let totalSecs = MODES[mode];
+  let secsLeft = totalSecs;
+  let running = false;
+  let timer = null;
+  let sessions = 0;
+
+  ring.style.strokeDasharray = CIRCUMFERENCE;
+
+  function updateDisplay() {
+    const m = String(Math.floor(secsLeft/60)).padStart(2,'0');
+    const s = String(secsLeft%60).padStart(2,'0');
+    timeDisplay.textContent = `${m}:${s}`;
+    const progress = 1 - secsLeft / totalSecs;
+    ring.style.strokeDashoffset = CIRCUMFERENCE * (1 - progress);
+  }
+
+  function renderSessions() {
+    sessionsEl.innerHTML = '';
+    for (let i = 0; i < 8; i++) {
+      const d = document.createElement('div');
+      d.className = 'session-dot' + (i < sessions ? ' done' : '');
+      sessionsEl.appendChild(d);
+    }
+  }
+
+  function tick() {
+    if (secsLeft <= 0) {
+      clearInterval(timer);
+      running = false;
+      mainBtn.textContent = '▶ Старт';
+      if (mode === 'work') { sessions = (sessions + 1) % 9; renderSessions(); }
+      playDing();
+      timeLabel.textContent = mode === 'work' ? '🎉 Готово! Отдохни' : '💪 Вперёд работать!';
+      return;
+    }
+    secsLeft--;
+    updateDisplay();
+  }
+
+  mainBtn.addEventListener('click', () => {
+    if (!running) {
+      running = true;
+      mainBtn.textContent = '⏸ Пауза';
+      timer = setInterval(tick, 1000);
+    } else {
+      running = false;
+      mainBtn.textContent = '▶ Продолжить';
+      clearInterval(timer);
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    clearInterval(timer);
+    running = false;
+    secsLeft = totalSecs;
+    mainBtn.textContent = '▶ Старт';
+    timeLabel.textContent = LABELS[mode];
+    updateDisplay();
+  });
+
+  document.querySelectorAll('.mode-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      clearInterval(timer);
+      running = false;
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      totalSecs = MODES[mode];
+      secsLeft = totalSecs;
+      mainBtn.textContent = '▶ Старт';
+      timeLabel.textContent = LABELS[mode];
+      updateDisplay();
+    });
+  });
+
+  function playDing() {
+    try {
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.5);
+      gain.gain.setValueAtTime(0.4, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+      osc.start(); osc.stop(ctx.currentTime + 1.2);
+    } catch(e) {}
+  }
+
+  updateDisplay();
+  renderSessions();
+</script>
+</body>
+</html>

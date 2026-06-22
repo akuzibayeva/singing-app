@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Калории</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #f7971e, #ffd200);
+    min-height: 100vh;
+    padding: 24px 15px;
+    color: #333;
+  }
+  .back { display: inline-flex; align-items: center; gap: 6px; color: rgba(0,0,0,0.4); text-decoration: none; font-size: 14px; margin-bottom: 16px; }
+  .back:hover { color: #333; }
+  .container { max-width: 540px; margin: 0 auto; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.12); }
+  h1 { font-size: 24px; color: #222; margin-bottom: 20px; }
+
+  .date-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .date-nav button { background: #f0f0f0; border: none; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 16px; }
+  .date-nav button:hover { background: #e0e0e0; }
+  .date-label { font-size: 15px; font-weight: 700; color: #333; }
+
+  .goal-row { display: flex; gap: 8px; margin-bottom: 20px; }
+  .goal-row input { flex: 1; padding: 10px 12px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 14px; outline: none; font-family: inherit; }
+  .goal-row input:focus { border-color: #f7971e; }
+  .goal-row button { background: #f7971e; color: white; border: none; padding: 0 16px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+
+  .macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .macro-card { background: #f8f9fa; padding: 12px 10px; border-radius: 14px; text-align: center; }
+  .macro-num { font-size: 20px; font-weight: 800; }
+  .macro-label { font-size: 11px; color: #aaa; margin-top: 3px; }
+  .macro-sub { font-size: 11px; color: #ccc; margin-top: 1px; }
+  .cal-color { color: #f7971e; }
+  .p-color { color: #e74c3c; }
+  .f-color { color: #f39c12; }
+  .c-color { color: #2ecc71; }
+
+  .bar-row { margin-bottom: 20px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 12px; color: #aaa; margin-bottom: 4px; }
+  .bar { height: 10px; background: #f0f0f0; border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 5px; transition: width 0.4s; }
+  .bar-fill.orange { background: linear-gradient(90deg, #f7971e, #ffd200); }
+  .bar-fill.over { background: linear-gradient(90deg, #e74c3c, #f39c12); }
+
+  .quick-title { font-size: 13px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .quick-btn { padding: 7px 12px; background: #fff8e6; border: 2px solid #ffd200; border-radius: 10px; font-size: 12px; cursor: pointer; color: #a07800; font-family: inherit; transition: all 0.2s; }
+  .quick-btn:hover { background: #ffd200; color: #333; }
+
+  .add-form { display: grid; grid-template-columns: 1fr 60px 60px 60px 60px auto; gap: 6px; margin-bottom: 10px; align-items: center; }
+  .add-form input { padding: 10px 8px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 13px; outline: none; font-family: inherit; text-align: center; }
+  .add-form input:first-child { text-align: left; }
+  .add-form input:focus { border-color: #f7971e; }
+  .add-form button { background: #f7971e; color: white; border: none; padding: 0 14px; border-radius: 10px; font-size: 20px; cursor: pointer; height: 40px; }
+  .add-form button:hover { background: #e08800; }
+  .form-labels { display: grid; grid-template-columns: 1fr 60px 60px 60px 60px auto; gap: 6px; margin-bottom: 4px; }
+  .form-labels span { font-size: 10px; color: #bbb; text-align: center; padding: 0 2px; }
+  .form-labels span:first-child { text-align: left; }
+
+  .meals { margin-top: 20px; }
+  .meal { display: flex; align-items: center; gap: 8px; padding: 11px 12px; background: #f8f9fa; border-radius: 10px; margin-bottom: 6px; animation: fadeIn 0.25s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .meal-name { flex: 1; font-size: 14px; font-weight: 600; color: #333; }
+  .meal-macro { font-size: 12px; color: #aaa; margin-top: 1px; }
+  .meal-cal { font-size: 15px; font-weight: 700; color: #f7971e; min-width: 60px; text-align: right; }
+  .meal-del { background: transparent; border: none; color: #ddd; cursor: pointer; font-size: 16px; }
+  .meal-del:hover { color: #e74c3c; }
+  .empty { text-align: center; color: #bbb; font-style: italic; padding: 20px; }
+  .section-label { font-size: 13px; font-weight: 700; color: #333; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Назад</a>
+<div class="container">
+  <h1>🥗 Счётчик калорий</h1>
+
+  <div class="date-nav">
+    <button id="prev-date">‹</button>
+    <div class="date-label" id="date-label"></div>
+    <button id="next-date">›</button>
+  </div>
+
+  <div class="goal-row">
+    <input type="number" id="goal-input" placeholder="Норма калорий в день">
+    <button id="goal-btn">Задать</button>
+  </div>
+
+  <div class="macros" id="macros"></div>
+  <div class="bar-row" id="bar-row"></div>
+
+  <div class="quick-title">Быстрое добавление</div>
+  <div class="quick-row" id="quick-row"></div>
+
+  <div class="section-label">Добавить продукт</div>
+  <div class="form-labels">
+    <span>Название</span><span>ккал</span><span>Б(г)</span><span>Ж(г)</span><span>У(г)</span><span></span>
+  </div>
+  <form class="add-form" id="add-form">
+    <input type="text" id="f-name" placeholder="Продукт" maxlength="30" required>
+    <input type="number" id="f-cal" placeholder="0" min="0">
+    <input type="number" id="f-p" placeholder="0" min="0">
+    <input type="number" id="f-f" placeholder="0" min="0">
+    <input type="number" id="f-c" placeholder="0" min="0">
+    <button type="submit">+</button>
+  </form>
+
+  <div class="meals" id="meals"></div>
+</div>
+
+<script>
+  const QUICK = [
+    { name: '🥚 Яйцо', cal: 78, p: 6, f: 5, c: 1 },
+    { name: '🍌 Банан', cal: 90, p: 1, f: 0, c: 23 },
+    { name: '🍗 Куриная грудка 100г', cal: 165, p: 31, f: 4, c: 0 },
+    { name: '🍚 Рис варёный 100г', cal: 130, p: 3, f: 0, c: 28 },
+    { name: '🥛 Молоко 200мл', cal: 100, p: 6, f: 5, c: 10 },
+    { name: '🍞 Хлеб 1 кусок', cal: 80, p: 3, f: 1, c: 15 },
+    { name: '🧀 Сыр 30г', cal: 110, p: 7, f: 9, c: 1 },
+    { name: '🥗 Салат 200г', cal: 50, p: 2, f: 2, c: 6 },
+    { name: '☕ Кофе с молоком', cal: 45, p: 2, f: 2, c: 4 },
+    { name: '🍫 Шоколад 20г', cal: 110, p: 1, f: 6, c: 13 },
+  ];
+
+  const STORE = 'caloriesData';
+  let data = JSON.parse(localStorage.getItem(STORE) || '{"days":{},"goal":2000}');
+  function save() { localStorage.setItem(STORE, JSON.stringify(data)); }
+
+  function keyOf(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+  let currentDate = new Date();
+  function dayData() {
+    const k = keyOf(currentDate);
+    if (!data.days[k]) data.days[k] = [];
+    return data.days[k];
+  }
+
+  const dateLabel = document.getElementById('date-label');
+  function renderDate() {
+    const isToday = keyOf(currentDate) === keyOf(new Date());
+    dateLabel.textContent = isToday ? 'Сегодня' : currentDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  }
+
+  document.getElementById('prev-date').addEventListener('click', () => { currentDate.setDate(currentDate.getDate()-1); render(); });
+  document.getElementById('next-date').addEventListener('click', () => {
+    const next = new Date(currentDate); next.setDate(next.getDate()+1);
+    if (next <= new Date()) { currentDate = next; render(); }
+  });
+
+  document.getElementById('goal-btn').addEventListener('click', () => {
+    const v = +document.getElementById('goal-input').value;
+    if (v > 0) { data.goal = v; document.getElementById('goal-input').value = ''; save(); render(); }
+  });
+
+  const quickRow = document.getElementById('quick-row');
+  QUICK.forEach(q => {
+    const btn = document.createElement('button');
+    btn.className = 'quick-btn';
+    btn.textContent = q.name + ` (${q.cal})`;
+    btn.addEventListener('click', () => {
+      dayData().push({ ...q, date: new Date().toISOString() });
+      save(); renderMeals();
+    });
+    quickRow.appendChild(btn);
+  });
+
+  document.getElementById('add-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('f-name').value.trim();
+    if (!name) return;
+    dayData().push({
+      name,
+      cal: +document.getElementById('f-cal').value || 0,
+      p:   +document.getElementById('f-p').value || 0,
+      f:   +document.getElementById('f-f').value || 0,
+      c:   +document.getElementById('f-c').value || 0,
+      date: new Date().toISOString(),
+    });
+    document.getElementById('f-name').value = '';
+    ['f-cal','f-p','f-f','f-c'].forEach(id => document.getElementById(id).value = '');
+    save(); renderMeals();
+    document.getElementById('f-name').focus();
+  });
+
+  function renderMeals() {
+    const meals = dayData();
+    const total = { cal:0, p:0, f:0, c:0 };
+    meals.forEach(m => { total.cal += m.cal; total.p += m.p; total.f += m.f; total.c += m.c; });
+
+    const goal = data.goal || 2000;
+    const pct = Math.min(100, Math.round(total.cal / goal * 100));
+    document.getElementById('macros').innerHTML = `
+      <div class="macro-card"><div class="macro-num cal-color">${total.cal}</div><div class="macro-label">ккал</div><div class="macro-sub">из ${goal}</div></div>
+      <div class="macro-card"><div class="macro-num p-color">${total.p}г</div><div class="macro-label">Белки</div></div>
+      <div class="macro-card"><div class="macro-num f-color">${total.f}г</div><div class="macro-label">Жиры</div></div>
+      <div class="macro-card"><div class="macro-num c-color">${total.c}г</div><div class="macro-label">Углеводы</div></div>
+    `;
+    document.getElementById('bar-row').innerHTML = `
+      <div class="bar-label"><span>Калории: ${total.cal} / ${goal} ккал</span><span>${pct}%</span></div>
+      <div class="bar"><div class="bar-fill ${pct >= 100 ? 'over' : 'orange'}" style="width:${pct}%"></div></div>
+    `;
+
+    const el = document.getElementById('meals');
+    el.innerHTML = meals.length === 0 ? '<div class="empty">Ничего не добавлено</div>' : '';
+    [...meals].reverse().forEach((m, ri) => {
+      const i = meals.length - 1 - ri;
+      const div = document.createElement('div');
+      div.className = 'meal';
+      div.innerHTML = `
+        <div style="flex:1">
+          <div class="meal-name"></div>
+          <div class="meal-macro">Б:${m.p}г  Ж:${m.f}г  У:${m.c}г</div>
+        </div>
+        <div class="meal-cal">${m.cal} ккал</div>
+        <button class="meal-del">✕</button>
+      `;
+      div.querySelector('.meal-name').textContent = m.name;
+      div.querySelector('.meal-del').addEventListener('click', () => {
+        meals.splice(i, 1); save(); renderMeals();
+      });
+      el.appendChild(div);
+    });
+  }
+
+  function render() { renderDate(); renderMeals(); }
+  render();
+</script>
+</body>
+</html>

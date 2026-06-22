@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Мой портал</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    min-height: 100vh;
+    padding: 30px 15px;
+    color: white;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  header h1 { font-size: 36px; margin-bottom: 8px; }
+  header p { color: #aaa; font-size: 15px; }
+  .date { color: #888; margin-top: 6px; font-size: 13px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    padding: 24px 20px;
+    text-decoration: none;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: all 0.25s;
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+  }
+  .card:hover {
+    background: rgba(255,255,255,0.13);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+  .card-icon { font-size: 40px; }
+  .card-title { font-size: 18px; font-weight: 700; }
+  .card-desc { font-size: 13px; color: #aaa; line-height: 1.5; }
+  .card-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    margin-top: 4px;
+    align-self: flex-start;
+  }
+  .section-title {
+    max-width: 900px;
+    margin: 30px auto 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 4px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>✨ Мой портал</h1>
+  <p>Все приложения в одном месте</p>
+  <div class="date" id="date"></div>
+</header>
+
+<div class="section-title">📅 Планирование</div>
+<div class="grid">
+  <a class="card" href="planner.html">
+    <div class="card-icon">📋</div>
+    <div class="card-title">Планировщик дня</div>
+    <div class="card-desc">Задачи по категориям, время, прогресс, шаблоны</div>
+    <span class="card-badge">Обновлён</span>
+  </a>
+  <a class="card" href="habits.html">
+    <div class="card-icon">🔥</div>
+    <div class="card-title">Трекер привычек</div>
+    <div class="card-desc">Следи за привычками каждый день, считай streak</div>
+    <span class="card-badge">Новое</span>
+  </a>
+  <a class="card" href="diary.html">
+    <div class="card-icon">📖</div>
+    <div class="card-title">Дневник настроения</div>
+    <div class="card-desc">Пиши о дне, оценивай настроение, смотри историю</div>
+    <span class="card-badge">Новое</span>
+  </a>
+</div>
+
+<div class="section-title">⏱ Продуктивность</div>
+<div class="grid">
+  <a class="card" href="pomodoro.html">
+    <div class="card-icon">🍅</div>
+    <div class="card-title">Таймер Помодоро</div>
+    <div class="card-desc">25 мин работы, 5 мин отдыха. Круговой таймер</div>
+    <span class="card-badge">Новое</span>
+  </a>
+  <a class="card" href="ideas.html">
+    <div class="card-icon">💡</div>
+    <div class="card-title">Генератор идей</div>
+    <div class="card-desc">Не знаешь чем заняться? Получи случайную идею</div>
+    <span class="card-badge">Новое</span>
+  </a>
+  <a class="card" href="random-picker.html">
+    <div class="card-icon">🎰</div>
+    <div class="card-title">Случайный выбор</div>
+    <div class="card-desc">Добавь варианты и крути колесо удачи</div>
+    <span class="card-badge">Новое</span>
+  </a>
+</div>
+
+<div class="section-title">🏫 Для учёбы</div>
+<div class="grid">
+  <a class="card" href="smart-class.html">
+    <div class="card-icon">🏫</div>
+    <div class="card-title">Умный класс</div>
+    <div class="card-desc">Математика, русский язык, чтение и игры для начальной школы</div>
+    <span class="card-badge">Новое</span>
+  </a>
+</div>
+
+<div class="section-title">💰 Здоровье и деньги</div>
+<div class="grid">
+  <a class="card" href="shopping.html">
+    <div class="card-icon">🛒</div>
+    <div class="card-title">Список покупок</div>
+    <div class="card-desc">Добавляй продукты, отмечай в магазине по категориям</div>
+    <span class="card-badge">Новое</span>
+  </a>
+  <a class="card" href="budget.html">
+    <div class="card-icon">💸</div>
+    <div class="card-title">Бюджет</div>
+    <div class="card-desc">Записывай расходы, следи куда уходят деньги</div>
+    <span class="card-badge">Новое</span>
+  </a>
+  <a class="card" href="calories.html">
+    <div class="card-icon">🥗</div>
+    <div class="card-title">Калории</div>
+    <div class="card-desc">Считай БЖУ и калории, следи за нормой дня</div>
+    <span class="card-badge">Новое</span>
+  </a>
+</div>
+
+<script>
+  document.getElementById('date').textContent = new Date().toLocaleDateString('ru-RU', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+</script>
+</body>
+</html>

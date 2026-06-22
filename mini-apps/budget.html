@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Бюджет</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    min-height: 100vh;
+    padding: 24px 15px;
+    color: #333;
+  }
+  .back { display: inline-flex; align-items: center; gap: 6px; color: rgba(0,0,0,0.5); text-decoration: none; font-size: 14px; margin-bottom: 16px; }
+  .back:hover { color: #333; }
+  .container { max-width: 540px; margin: 0 auto; background: white; border-radius: 20px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.12); }
+  h1 { font-size: 24px; color: #222; margin-bottom: 20px; }
+
+  .month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .month-nav button { background: #f0f0f0; border: none; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 16px; }
+  .month-nav button:hover { background: #e0e0e0; }
+  .month-label { font-size: 16px; font-weight: 700; color: #333; }
+
+  .budget-set { display: flex; gap: 8px; margin-bottom: 20px; }
+  .budget-set input { flex: 1; padding: 11px 14px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 15px; outline: none; font-family: inherit; }
+  .budget-set input:focus { border-color: #4facfe; }
+  .budget-set button { background: #4facfe; color: white; border: none; padding: 0 18px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+
+  .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+  .summary-card { background: #f7f8fc; padding: 14px; border-radius: 14px; text-align: center; }
+  .summary-num { font-size: 22px; font-weight: 800; }
+  .summary-label { font-size: 11px; color: #aaa; margin-top: 4px; }
+  .num-green { color: #2ecc71; }
+  .num-red { color: #e74c3c; }
+  .num-blue { color: #4facfe; }
+
+  .progress-bar { height: 8px; background: #eee; border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #4facfe, #00f2fe); transition: width 0.4s; border-radius: 8px; }
+  .progress-fill.danger { background: linear-gradient(90deg, #e74c3c, #f39c12); }
+
+  .add-form { display: grid; grid-template-columns: 1fr 100px auto; gap: 8px; margin-bottom: 10px; }
+  .add-form input, .add-form select { padding: 11px 12px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 14px; outline: none; font-family: inherit; background: white; color: #333; }
+  .add-form input:focus, .add-form select:focus { border-color: #4facfe; }
+  .add-form button { background: #e74c3c; color: white; border: none; border-radius: 12px; font-size: 22px; cursor: pointer; }
+  .add-form button:hover { background: #c0392b; }
+  .cat-row { margin-bottom: 20px; }
+  .cat-row select { width: 100%; padding: 11px 12px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 14px; outline: none; font-family: inherit; background: white; }
+
+  .chart { margin-bottom: 20px; }
+  .chart-title { font-size: 13px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .chart-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+  .chart-icon { width: 24px; text-align: center; }
+  .chart-label { width: 110px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chart-track { flex: 1; height: 10px; background: #f0f0f0; border-radius: 5px; overflow: hidden; }
+  .chart-fill { height: 100%; border-radius: 5px; transition: width 0.4s; }
+  .chart-amount { width: 70px; text-align: right; color: #333; font-weight: 600; }
+
+  .tx-list { max-height: 280px; overflow-y: auto; }
+  .tx { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #f8f9fa; border-radius: 10px; margin-bottom: 6px; animation: fadeIn 0.25s; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  .tx-icon { font-size: 20px; flex-shrink: 0; }
+  .tx-info { flex: 1; }
+  .tx-name { font-size: 14px; font-weight: 600; color: #333; }
+  .tx-meta { font-size: 11px; color: #aaa; }
+  .tx-amount { font-size: 16px; font-weight: 700; color: #e74c3c; }
+  .tx-del { background: transparent; border: none; color: #ddd; cursor: pointer; font-size: 16px; }
+  .tx-del:hover { color: #e74c3c; }
+  .empty { text-align: center; color: #bbb; font-style: italic; padding: 20px; }
+  .section-title { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Назад</a>
+<div class="container">
+  <h1>💸 Бюджет</h1>
+
+  <div class="month-nav">
+    <button id="prev-month">‹</button>
+    <div class="month-label" id="month-label"></div>
+    <button id="next-month">›</button>
+  </div>
+
+  <div class="budget-set">
+    <input type="number" id="budget-input" placeholder="Бюджет на месяц (₽)">
+    <button id="budget-btn">Задать</button>
+  </div>
+
+  <div class="summary" id="summary"></div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <form class="add-form" id="add-form">
+    <input type="text" id="tx-name" placeholder="Что купила?" maxlength="40" required>
+    <input type="number" id="tx-amount" placeholder="Сумма" min="1" required>
+    <button type="submit">+</button>
+  </form>
+  <div class="cat-row">
+    <select id="tx-cat">
+      <option value="food">🍕 Еда</option>
+      <option value="transport">🚗 Транспорт</option>
+      <option value="health">💊 Здоровье/Красота</option>
+      <option value="clothes">👗 Одежда</option>
+      <option value="fun">🎭 Развлечения</option>
+      <option value="sport">💪 Спорт</option>
+      <option value="home">🏠 Дом</option>
+      <option value="other">📦 Другое</option>
+    </select>
+  </div>
+
+  <div class="chart" id="chart"></div>
+  <div class="section-title">Последние расходы</div>
+  <div class="tx-list" id="tx-list"></div>
+</div>
+
+<script>
+  const CATS = {
+    food:      { icon: '🍕', label: 'Еда',              color: '#f39c12' },
+    transport: { icon: '🚗', label: 'Транспорт',         color: '#3498db' },
+    health:    { icon: '💊', label: 'Здоровье/Красота',  color: '#e74c3c' },
+    clothes:   { icon: '👗', label: 'Одежда',            color: '#9b59b6' },
+    fun:       { icon: '🎭', label: 'Развлечения',       color: '#f1c40f' },
+    sport:     { icon: '💪', label: 'Спорт',             color: '#2ecc71' },
+    home:      { icon: '🏠', label: 'Дом',               color: '#1abc9c' },
+    other:     { icon: '📦', label: 'Другое',            color: '#95a5a6' },
+  };
+
+  const STORE = 'budgetData';
+  let data = JSON.parse(localStorage.getItem(STORE) || '{"months":{}}');
+  function save() { localStorage.setItem(STORE, JSON.stringify(data)); }
+
+  let now = new Date();
+  let viewYear = now.getFullYear();
+  let viewMonth = now.getMonth();
+  function monthKey() { return `${viewYear}-${String(viewMonth+1).padStart(2,'0')}`; }
+  function monthData() {
+    if (!data.months[monthKey()]) data.months[monthKey()] = { budget: 0, txs: [] };
+    return data.months[monthKey()];
+  }
+
+  document.getElementById('prev-month').addEventListener('click', () => {
+    viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    render();
+  });
+  document.getElementById('next-month').addEventListener('click', () => {
+    viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    render();
+  });
+
+  document.getElementById('budget-btn').addEventListener('click', () => {
+    const val = +document.getElementById('budget-input').value;
+    if (!val || val < 0) return;
+    monthData().budget = val;
+    document.getElementById('budget-input').value = '';
+    save(); render();
+  });
+
+  document.getElementById('add-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('tx-name').value.trim();
+    const amount = +document.getElementById('tx-amount').value;
+    const cat = document.getElementById('tx-cat').value;
+    if (!name || !amount) return;
+    monthData().txs.push({ name, amount, cat, date: new Date().toISOString() });
+    document.getElementById('tx-name').value = '';
+    document.getElementById('tx-amount').value = '';
+    save(); render();
+    document.getElementById('tx-name').focus();
+  });
+
+  function render() {
+    const MONTHS_RU = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    document.getElementById('month-label').textContent = `${MONTHS_RU[viewMonth]} ${viewYear}`;
+
+    const md = monthData();
+    const spent = md.txs.reduce((s, t) => s + t.amount, 0);
+    const left = md.budget - spent;
+    const pct = md.budget > 0 ? Math.min(100, Math.round(spent / md.budget * 100)) : 0;
+
+    document.getElementById('budget-input').placeholder = md.budget ? `Сейчас: ${md.budget} ₽` : 'Бюджет на месяц (₽)';
+    document.getElementById('summary').innerHTML = `
+      <div class="summary-card"><div class="summary-num num-blue">${md.budget ? md.budget.toLocaleString() : '—'}</div><div class="summary-label">Бюджет ₽</div></div>
+      <div class="summary-card"><div class="summary-num num-red">${spent.toLocaleString()}</div><div class="summary-label">Потрачено ₽</div></div>
+      <div class="summary-card"><div class="summary-num ${left >= 0 ? 'num-green' : 'num-red'}">${md.budget ? left.toLocaleString() : '—'}</div><div class="summary-label">Остаток ₽</div></div>
+    `;
+    const fill = document.getElementById('progress-fill');
+    fill.style.width = pct + '%';
+    fill.className = 'progress-fill' + (pct > 90 ? ' danger' : '');
+
+    // chart
+    const bycat = {};
+    md.txs.forEach(t => { bycat[t.cat] = (bycat[t.cat] || 0) + t.amount; });
+    const maxAmt = Math.max(...Object.values(bycat), 1);
+    const chartEl = document.getElementById('chart');
+    if (Object.keys(bycat).length === 0) { chartEl.innerHTML = ''; }
+    else {
+      chartEl.innerHTML = '<div class="chart-title">По категориям</div>' +
+        Object.entries(bycat).sort((a,b) => b[1]-a[1]).map(([cat, amt]) => {
+          const c = CATS[cat] || CATS.other;
+          const w = Math.round(amt / maxAmt * 100);
+          return `<div class="chart-bar-row">
+            <span class="chart-icon">${c.icon}</span>
+            <span class="chart-label">${c.label}</span>
+            <div class="chart-track"><div class="chart-fill" style="width:${w}%;background:${c.color}"></div></div>
+            <span class="chart-amount">${amt.toLocaleString()} ₽</span>
+          </div>`;
+        }).join('');
+    }
+
+    // transactions list
+    const txEl = document.getElementById('tx-list');
+    if (md.txs.length === 0) { txEl.innerHTML = '<div class="empty">Расходов пока нет</div>'; return; }
+    txEl.innerHTML = '';
+    [...md.txs].reverse().forEach((tx, ri) => {
+      const i = md.txs.length - 1 - ri;
+      const c = CATS[tx.cat] || CATS.other;
+      const d = new Date(tx.date);
+      const dateStr = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+      const div = document.createElement('div');
+      div.className = 'tx';
+      div.innerHTML = `
+        <span class="tx-icon">${c.icon}</span>
+        <div class="tx-info">
+          <div class="tx-name"></div>
+          <div class="tx-meta">${c.label} · ${dateStr}</div>
+        </div>
+        <span class="tx-amount">${tx.amount.toLocaleString()} ₽</span>
+        <button class="tx-del">✕</button>
+      `;
+      div.querySelector('.tx-name').textContent = tx.name;
+      div.querySelector('.tx-del').addEventListener('click', () => {
+        md.txs.splice(i, 1); save(); render();
+      });
+      txEl.appendChild(div);
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>

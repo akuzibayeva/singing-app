@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6c63ff">
+<title>Умный класс</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --purple: #6c63ff;
+  --blue: #4dabf7;
+  --green: #51cf66;
+  --orange: #ff922b;
+  --red: #ff6b6b;
+  --yellow: #ffd43b;
+  --pink: #f783ac;
+  --bg: #0f0f1a;
+  --card: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.12);
+  --text: #ffffff;
+  --muted: #9999bb;
+}
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== SCREENS ===== */
+.screen { display: none; min-height: 100vh; flex-direction: column; }
+.screen.active { display: flex; }
+
+/* ===== HOME ===== */
+#home {
+  padding: 40px 20px 30px;
+  background: linear-gradient(160deg, #1a1a3e, #0f0f1a);
+}
+.home-header { text-align: center; margin-bottom: 36px; }
+.home-logo { font-size: 56px; margin-bottom: 8px; }
+.home-title { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+.home-sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.stars-bar {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 14px;
+  background: rgba(255,212,59,0.12);
+  border: 1px solid rgba(255,212,59,0.25);
+  border-radius: 20px; padding: 6px 16px; width: fit-content; margin-inline: auto;
+}
+.stars-bar span { color: var(--yellow); font-weight: 700; font-size: 15px; }
+.modules { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 480px; margin: 0 auto; }
+.module-card {
+  border-radius: 22px; padding: 24px 18px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.module-card:active { transform: scale(0.96); }
+.module-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent);
+}
+.module-card .icon { font-size: 40px; }
+.module-card .name { font-size: 16px; font-weight: 700; }
+.module-card .desc { font-size: 12px; opacity: 0.7; line-height: 1.4; }
+.module-card .badge {
+  position: absolute; top: 12px; right: 12px;
+  background: rgba(255,255,255,0.2); border-radius: 10px;
+  padding: 2px 8px; font-size: 11px; font-weight: 600;
+}
+.mod-math { background: linear-gradient(135deg, #3a1c8c, #6c63ff33); }
+.mod-russian { background: linear-gradient(135deg, #1c4a8c, #4dabf733); }
+.mod-reading { background: linear-gradient(135deg, #1c6b3a, #51cf6633); }
+.mod-game { background: linear-gradient(135deg, #7a1c1c, #ff6b6b33); }
+
+/* ===== SCREEN HEADER ===== */
+.screen-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 20px; position: sticky; top: 0; z-index: 10;
+  background: rgba(15,15,26,0.9); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.back-btn {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--border);
+  color: white; font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.screen-header h2 { font-size: 18px; font-weight: 700; flex: 1; }
+.screen-header .icon { font-size: 24px; }
+
+/* ===== CONTENT AREA ===== */
+.content { flex: 1; padding: 20px; max-width: 600px; width: 100%; margin: 0 auto; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  border: none; border-radius: 14px; padding: 14px 24px;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s; display: inline-flex;
+  align-items: center; justify-content: center; gap: 8px;
+}
+.btn:active { transform: scale(0.95); }
+.btn-primary { background: var(--purple); color: white; width: 100%; }
+.btn-success { background: var(--green); color: white; }
+.btn-danger { background: var(--red); color: white; }
+.btn-ghost {
+  background: var(--card); border: 1px solid var(--border); color: white;
+}
+.btn-sm { padding: 8px 16px; font-size: 14px; border-radius: 10px; }
+
+/* ===== TABS ===== */
+.tabs {
+  display: flex; gap: 8px; margin-bottom: 20px;
+  overflow-x: auto; padding-bottom: 4px;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex-shrink: 0; padding: 8px 16px; border-radius: 20px;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s;
+}
+.tab.active { background: var(--purple); border-color: var(--purple); color: white; }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 20px; margin-bottom: 14px;
+}
+.card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+
+/* ===== MATH MODULE ===== */
+.grade-selector { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.grade-btn {
+  flex: 1; min-width: 80px; padding: 12px; border-radius: 14px; cursor: pointer;
+  border: 2px solid var(--border); background: var(--card); color: var(--muted);
+  font-size: 14px; font-weight: 700; text-align: center; transition: all 0.2s;
+}
+.grade-btn.active { border-color: var(--purple); color: white; background: rgba(108,99,255,0.2); }
+.math-problem {
+  text-align: center; padding: 30px 20px;
+  background: linear-gradient(135deg, rgba(108,99,255,0.15), rgba(77,171,247,0.1));
+  border: 1px solid rgba(108,99,255,0.3); border-radius: 22px; margin-bottom: 20px;
+}
+.problem-text { font-size: 52px; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; }
+.problem-hint { font-size: 13px; color: var(--muted); }
+.answer-area { display: flex; gap: 10px; margin-bottom: 16px; }
+.answer-input {
+  flex: 1; padding: 16px; font-size: 24px; font-weight: 700; text-align: center;
+  background: var(--card); border: 2px solid var(--border); border-radius: 14px;
+  color: white; outline: none; transition: border-color 0.2s;
+}
+.answer-input:focus { border-color: var(--purple); }
+.answer-input.correct { border-color: var(--green); background: rgba(81,207,102,0.1); }
+.answer-input.wrong { border-color: var(--red); background: rgba(255,107,107,0.1); }
+.feedback-msg {
+  text-align: center; font-size: 18px; font-weight: 700; padding: 12px;
+  border-radius: 12px; margin-bottom: 14px; display: none;
+}
+.feedback-msg.correct { background: rgba(81,207,102,0.15); color: var(--green); }
+.feedback-msg.wrong { background: rgba(255,107,107,0.15); color: var(--red); }
+.score-row {
+  display: flex; gap: 10px; margin-bottom: 20px;
+}
+.score-item {
+  flex: 1; text-align: center; padding: 14px 10px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+}
+.score-num { font-size: 28px; font-weight: 800; }
+.score-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.score-correct .score-num { color: var(--green); }
+.score-wrong .score-num { color: var(--red); }
+.score-stars .score-num { color: var(--yellow); }
+
+/* ===== MULTIPLICATION TABLE ===== */
+.mult-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+}
+.mult-cell {
+  padding: 10px 4px; text-align: center; border-radius: 10px;
+  background: var(--card); border: 1px solid var(--border);
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  line-height: 1.4;
+}
+.mult-cell:hover { background: rgba(108,99,255,0.2); border-color: var(--purple); }
+.mult-cell.learned { background: rgba(81,207,102,0.15); border-color: var(--green); color: var(--green); }
+
+/* ===== RUSSIAN MODULE ===== */
+.word-card {
+  text-align: center; padding: 36px 20px;
+  background: linear-gradient(135deg, rgba(77,171,247,0.15), rgba(108,99,255,0.1));
+  border: 1px solid rgba(77,171,247,0.3); border-radius: 22px; margin-bottom: 20px;
+}
+.word-display { font-size: 44px; font-weight: 800; letter-spacing: 2px; margin-bottom: 10px; }
+.word-hint { font-size: 14px; color: var(--muted); }
+.word-meaning { font-size: 15px; color: var(--blue); margin-top: 8px; }
+.letter-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.letter-btn {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--border);
+  color: white; font-size: 18px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+}
+.letter-btn:active { transform: scale(0.9); background: rgba(77,171,247,0.2); }
+.letter-btn.used { opacity: 0.3; pointer-events: none; }
+.word-input-display {
+  display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+  margin-bottom: 16px; min-height: 56px; align-items: center;
+}
+.letter-slot {
+  width: 44px; height: 52px; border-radius: 10px;
+  border: 2px solid var(--border); background: var(--card);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 800; cursor: pointer;
+  transition: all 0.2s;
+}
+.letter-slot.filled { border-color: var(--blue); }
+.letter-slot.correct { border-color: var(--green); background: rgba(81,207,102,0.15); color: var(--green); }
+.letter-slot.wrong { border-color: var(--red); background: rgba(255,107,107,0.15); color: var(--red); }
+
+/* ===== DICTATION MODE ===== */
+.dictation-word {
+  font-size: 36px; font-weight: 800; text-align: center;
+  padding: 30px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; margin-bottom: 14px; letter-spacing: 3px; color: var(--blue);
+}
+.dictation-hint { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+.dictation-input {
+  width: 100%; padding: 18px; font-size: 22px; font-weight: 700; text-align: center;
+  background: var(--card); border: 2px solid var(--border); border-radius: 14px;
+  color: white; outline: none; transition: border-color 0.2s; margin-bottom: 12px;
+}
+.dictation-input:focus { border-color: var(--blue); }
+
+/* ===== READING MODULE ===== */
+.reading-text {
+  background: rgba(81,207,102,0.06); border: 1px solid rgba(81,207,102,0.2);
+  border-radius: 18px; padding: 22px; margin-bottom: 18px;
+  font-size: 16px; line-height: 1.8; color: #ddd;
+}
+.reading-text strong { color: white; }
+.question-block { margin-bottom: 16px; }
+.question-text { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+.answer-options { display: flex; flex-direction: column; gap: 8px; }
+.answer-option {
+  padding: 13px 16px; border-radius: 12px;
+  background: var(--card); border: 2px solid var(--border);
+  cursor: pointer; font-size: 14px; transition: all 0.2s; text-align: left;
+}
+.answer-option:hover { border-color: var(--green); }
+.answer-option.selected { border-color: var(--green); background: rgba(81,207,102,0.1); }
+.answer-option.correct-ans { border-color: var(--green); background: rgba(81,207,102,0.2); color: var(--green); }
+.answer-option.wrong-ans { border-color: var(--red); background: rgba(255,107,107,0.1); color: var(--red); }
+.timer-bar-wrap {
+  height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; margin-bottom: 16px; overflow: hidden;
+}
+.timer-bar { height: 100%; border-radius: 3px; background: var(--green); transition: width 0.5s linear; }
+
+/* ===== GAME (HANGMAN) ===== */
+.hangman-svg { display: block; margin: 0 auto 16px; }
+.word-blanks {
+  display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.blank {
+  width: 38px; height: 48px; border-bottom: 3px solid rgba(255,255,255,0.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 800; color: var(--yellow);
+}
+.keyboard {
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 16px;
+}
+.key {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--card); border: 1px solid var(--border);
+  color: white; font-size: 16px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.key:active { transform: scale(0.9); }
+.key.hit { background: rgba(81,207,102,0.2); border-color: var(--green); color: var(--green); }
+.key.miss { background: rgba(255,107,107,0.1); border-color: rgba(255,107,107,0.3); color: var(--red); opacity: 0.5; }
+.key.disabled { pointer-events: none; }
+.game-status {
+  text-align: center; font-size: 20px; font-weight: 800; padding: 16px;
+  border-radius: 14px; margin-bottom: 14px;
+}
+.game-status.win { background: rgba(81,207,102,0.15); color: var(--green); }
+.game-status.lose { background: rgba(255,107,107,0.15); color: var(--red); }
+.lives-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 16px; font-size: 22px; }
+.category-label {
+  text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 8px;
+}
+
+/* ===== PROGRESS ===== */
+.progress-ring-wrap {
+  display: flex; justify-content: center; margin-bottom: 24px;
+}
+.prog-stat {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; margin-bottom: 10px;
+}
+.prog-stat-left { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.prog-stat-right { font-size: 20px; font-weight: 800; }
+.prog-bar-wrap {
+  height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px;
+  margin-top: 6px; overflow: hidden; width: 100%;
+}
+.prog-bar { height: 100%; border-radius: 4px; transition: width 1s; }
+.achievements { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.achievement {
+  padding: 14px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; text-align: center;
+}
+.ach-icon { font-size: 28px; margin-bottom: 4px; }
+.ach-name { font-size: 12px; font-weight: 700; }
+.ach-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.achievement.locked { opacity: 0.35; filter: grayscale(1); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #1a1a2e; border: 1px solid var(--border); border-radius: 24px;
+  padding: 30px; max-width: 360px; width: 100%; text-align: center;
+}
+.modal-icon { font-size: 60px; margin-bottom: 12px; }
+.modal h3 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.modal p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+.modal-btns { display: flex; gap: 10px; }
+
+/* ===== ANIMATIONS ===== */
+@keyframes pop { 0%{transform:scale(0.8);opacity:0} 60%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.anim-pop { animation: pop 0.35s ease forwards; }
+.anim-shake { animation: shake 0.4s ease; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 360px) {
+  .problem-text { font-size: 40px; }
+  .word-display { font-size: 34px; }
+  .mult-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ===== ONBOARDING & LESSON ===== */
+@keyframes mascotIn {
+  0%   { transform: scale(0) rotate(-10deg); opacity: 0; }
+  60%  { transform: scale(1.2) rotate(5deg); opacity: 1; }
+  80%  { transform: scale(0.95) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes floatUD { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+@keyframes slideUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+@keyframes starSpark {
+  0%,100%{transform:scale(0) rotate(0deg);opacity:0}
+  50%{transform:scale(1) rotate(180deg);opacity:.7}
+}
+@keyframes confettiFall {
+  0%  {transform:translateY(-20px) rotate(0deg);opacity:1}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+@keyframes starPop {
+  0%{transform:scale(0)} 70%{transform:scale(1.3)} 100%{transform:scale(1)}
+}
+
+.bg-stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.bg-star{position:absolute;animation:starSpark 3s ease-in-out infinite;}
+
+/* welcome */
+.onboard-page {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:40px 24px;text-align:center;
+  background:radial-gradient(ellipse at top,#1e1b4b,#0f0f1a);
+  position:relative;
+}
+.mascot-anim {
+  font-size:96px;display:inline-block;
+  animation:mascotIn .8s cubic-bezier(.34,1.56,.64,1) forwards,
+            floatUD 3.5s ease-in-out 1s infinite;
+  opacity:0;
+}
+.ob-title {
+  font-size:32px;font-weight:900;letter-spacing:-.5px;
+  margin:16px 0 8px;
+  animation:slideUp .5s ease forwards .6s;opacity:0;
+}
+.ob-sub {
+  font-size:15px;color:var(--muted);margin-bottom:32px;
+  animation:slideUp .5s ease forwards .8s;opacity:0;
+}
+.ob-btn-wrap {animation:slideUp .5s ease forwards 1.1s;opacity:0;width:100%;max-width:290px;}
+
+.name-field {
+  background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.15);
+  border-radius:18px;padding:16px 24px;font-size:22px;color:white;
+  text-align:center;outline:none;width:100%;max-width:320px;
+  margin:20px 0 26px;transition:border-color .2s;
+}
+.name-field:focus{border-color:var(--purple);}
+.name-field::placeholder{color:rgba(255,255,255,.3);}
+
+.level-grid {
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:12px;width:100%;max-width:360px;margin:20px 0 28px;
+}
+.level-card {
+  background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.1);
+  border-radius:20px;padding:20px 12px;cursor:pointer;
+  transition:all .2s;text-align:center;
+}
+.level-card:hover,.level-card:active {
+  background:rgba(108,99,255,.2);border-color:var(--purple);transform:translateY(-3px);
+}
+.lc-icon{font-size:36px;margin-bottom:8px;}
+.lc-name{font-size:16px;font-weight:800;}
+.lc-desc{font-size:12px;color:var(--muted);margin-top:3px;}
+
+/* lesson */
+.lesson-page {
+  min-height:100vh;display:flex;flex-direction:column;
+  background:radial-gradient(ellipse at top,#1e1b4b,#0f0f1a);
+}
+.lesson-topbar {
+  display:flex;align-items:center;gap:12px;padding:16px 20px 12px;
+}
+.lesson-prog-track {
+  flex:1;height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;
+}
+.lesson-prog-fill {
+  height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--purple),var(--blue));
+  transition:width .4s ease;
+}
+.lesson-counter{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap;}
+.lesson-body {
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:24px 20px;
+}
+.q-card {
+  width:100%;max-width:480px;text-align:center;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:24px;padding:28px 24px 20px;margin-bottom:20px;
+}
+.q-emoji{font-size:52px;margin-bottom:10px;line-height:1;}
+.q-text{font-size:22px;font-weight:800;line-height:1.3;}
+.q-hint{font-size:14px;color:var(--muted);margin-top:6px;}
+.answers-grid {
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  width:100%;max-width:480px;
+}
+.ans-btn {
+  padding:18px 8px;font-size:20px;font-weight:800;color:white;
+  background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.15);
+  border-radius:18px;cursor:pointer;transition:all .18s;text-align:center;
+}
+.ans-btn:hover:not(:disabled){
+  background:rgba(108,99,255,.25);border-color:var(--purple);transform:translateY(-2px);
+}
+.ans-btn.ans-correct{background:rgba(81,207,102,.25);border-color:var(--green);color:var(--green);pointer-events:none;}
+.ans-btn.ans-wrong{background:rgba(255,107,107,.2);border-color:var(--red);color:var(--red);pointer-events:none;}
+.ans-btn.ans-disabled{pointer-events:none;opacity:.45;}
+.lesson-fb{margin-top:16px;font-size:17px;font-weight:700;text-align:center;min-height:26px;}
+.fb-ok{color:var(--green);}
+.fb-no{color:var(--red);}
+
+/* result */
+.result-page {
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:40px 24px;
+  background:radial-gradient(ellipse at top,#1e1b4b,#0f0f1a);
+}
+.res-mascot{font-size:80px;margin-bottom:8px;animation:mascotIn .7s ease forwards;opacity:0;}
+.res-title{font-size:30px;font-weight:900;animation:slideUp .4s ease forwards .3s;opacity:0;}
+.res-sub{font-size:15px;color:var(--muted);margin-top:4px;
+  animation:slideUp .4s ease forwards .5s;opacity:0;margin-bottom:16px;}
+.res-stars{display:flex;gap:10px;justify-content:center;margin:12px 0 16px;}
+.res-star{font-size:50px;opacity:0;animation:starPop .5s cubic-bezier(.34,1.56,.64,1) forwards;}
+.res-score{font-size:46px;font-weight:900;color:var(--yellow);
+  animation:slideUp .4s ease forwards .7s;opacity:0;}
+.res-score-label{font-size:14px;color:var(--muted);
+  animation:slideUp .4s ease forwards .9s;opacity:0;}
+.res-btns{
+  display:flex;flex-direction:column;gap:10px;
+  width:100%;max-width:300px;margin-top:24px;
+  animation:slideUp .4s ease forwards 1s;opacity:0;
+}
+.confetti-dot{
+  position:fixed;border-radius:4px;
+  animation:confettiFall linear forwards;pointer-events:none;z-index:200;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-stars" id="bg-stars"></div>
+
+<!-- ===== WELCOME ===== -->
+<div class="screen onboard-page active" id="welcome">
+  <div class="mascot-anim">🦉</div>
+  <div class="ob-title">Привет!</div>
+  <div class="ob-sub">Я Совёнок — твой учитель.<br>Вместе мы всему научимся! ✨</div>
+  <div class="ob-btn-wrap">
+    <button class="btn btn-primary" style="width:100%;font-size:18px;padding:16px;" onclick="goToName()">Поехали! 🚀</button>
+  </div>
+</div>
+
+<!-- ===== NAME ===== -->
+<div class="screen onboard-page" id="onboard-name">
+  <div style="font-size:60px;margin-bottom:8px;">✏️</div>
+  <div class="ob-title" style="animation:none;opacity:1;">Как тебя зовут?</div>
+  <div class="ob-sub" style="animation:none;opacity:1;">Введи своё имя</div>
+  <input class="name-field" id="player-name-input" type="text" placeholder="Твоё имя..." maxlength="20" onkeydown="if(event.key==='Enter')submitName()">
+  <button class="btn btn-primary" style="max-width:290px;width:100%;font-size:17px;padding:15px;" onclick="submitName()">Продолжить →</button>
+</div>
+
+<!-- ===== LEVEL ===== -->
+<div class="screen onboard-page" id="onboard-level">
+  <div style="font-size:60px;margin-bottom:8px;">🎓</div>
+  <div class="ob-title" style="animation:none;opacity:1;" id="level-greeting">В каком ты классе?</div>
+  <div class="ob-sub" style="animation:none;opacity:1;">Выберем задания нужной сложности</div>
+  <div class="level-grid">
+    <div class="level-card" onclick="pickLevel(1)"><div class="lc-icon">🌱</div><div class="lc-name">1 класс</div><div class="lc-desc">6–7 лет</div></div>
+    <div class="level-card" onclick="pickLevel(2)"><div class="lc-icon">🌿</div><div class="lc-name">2 класс</div><div class="lc-desc">7–8 лет</div></div>
+    <div class="level-card" onclick="pickLevel(3)"><div class="lc-icon">🌳</div><div class="lc-name">3 класс</div><div class="lc-desc">8–9 лет</div></div>
+    <div class="level-card" onclick="pickLevel(4)"><div class="lc-icon">🌲</div><div class="lc-name">4 класс</div><div class="lc-desc">9–10 лет</div></div>
+  </div>
+</div>
+
+<!-- ===== LESSON ===== -->
+<div class="screen lesson-page" id="lesson">
+  <div class="lesson-topbar">
+    <button class="back-btn" onclick="exitLesson()">←</button>
+    <div class="lesson-prog-track"><div class="lesson-prog-fill" id="les-prog" style="width:0%"></div></div>
+    <div class="lesson-counter" id="les-counter">1 / 5</div>
+  </div>
+  <div class="lesson-body">
+    <div class="q-card anim-pop" id="q-card">
+      <div class="q-emoji" id="q-emoji">🔢</div>
+      <div class="q-text" id="q-text">…</div>
+      <div class="q-hint" id="q-hint"></div>
+    </div>
+    <div class="answers-grid" id="answers-grid"></div>
+    <div class="lesson-fb" id="lesson-fb"></div>
+  </div>
+</div>
+
+<!-- ===== RESULT ===== -->
+<div class="screen result-page" id="lesson-result">
+  <div class="res-mascot" id="res-mascot">🦉</div>
+  <div class="res-title" id="res-title">Урок завершён!</div>
+  <div class="res-sub" id="res-sub">Отличная работа!</div>
+  <div class="res-stars" id="res-stars"></div>
+  <div class="res-score" id="res-score">5/5</div>
+  <div class="res-score-label">правильных ответов</div>
+  <div class="res-btns">
+    <button class="btn btn-primary" style="font-size:16px;padding:15px;" onclick="goHome()">🏠 На главную</button>
+    <button class="btn btn-ghost" style="font-size:15px;padding:13px;" onclick="retryLesson()">🔄 Пройти снова</button>
+  </div>
+</div>
+
+<!-- ============ HOME ============ -->
+<div class="screen" id="home">
+  <div style="padding: 50px 20px 30px; background: linear-gradient(160deg, #1a1a3e 0%, #0f0f1a 100%); flex: 1;">
+    <div class="home-header">
+      <div class="home-logo">🏫</div>
+      <div class="home-title">Умный класс</div>
+      <div class="home-sub" id="home-greeting">Учимся играючи</div>
+      <div class="stars-bar">
+        <span>⭐</span>
+        <span id="total-stars">0</span>
+        <span style="color:var(--muted); font-size:13px;">звёзд заработано</span>
+      </div>
+    </div>
+    <div class="modules">
+      <div class="module-card mod-math" onclick="showScreen('math')">
+        <div class="icon">➕</div>
+        <div class="name">Математика</div>
+        <div class="desc">Примеры, таблица умножения</div>
+        <div class="badge">1–3 кл</div>
+      </div>
+      <div class="module-card mod-russian" onclick="showScreen('russian')">
+        <div class="icon">📝</div>
+        <div class="name">Русский язык</div>
+        <div class="desc">Словарные слова, диктант</div>
+        <div class="badge">Слова</div>
+      </div>
+      <div class="module-card mod-reading" onclick="showScreen('reading')">
+        <div class="icon">📖</div>
+        <div class="name">Чтение</div>
+        <div class="desc">Тексты и вопросы по содержанию</div>
+        <div class="badge">Новое</div>
+      </div>
+      <div class="module-card mod-game" onclick="showScreen('game')">
+        <div class="icon">🎮</div>
+        <div class="name">Игра</div>
+        <div class="desc">Угадай слово — виселица</div>
+        <div class="badge">Весело</div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top: 20px; display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <button class="btn btn-primary" style="max-width:280px;width:100%;font-size:16px;padding:14px;" id="start-lesson-btn" onclick="startCurrentLesson()">📖 Начать урок</button>
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('progress')">📊 Мой прогресс</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MATH ============ -->
+<div class="screen" id="math">
+  <div class="screen-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <span class="icon">➕</span>
+    <h2>Математика</h2>
+  </div>
+  <div class="content">
+    <div class="tabs">
+      <div class="tab active" onclick="mathTab('examples',this)">Примеры</div>
+      <div class="tab" onclick="mathTab('mult',this)">Таблица умножения</div>
+    </div>
+
+    <!-- EXAMPLES -->
+    <div id="math-examples">
+      <div class="grade-selector">
+        <div class="grade-btn active" onclick="setGrade(1,this)">1 класс</div>
+        <div class="grade-btn" onclick="setGrade(2,this)">2 класс</div>
+        <div class="grade-btn" onclick="setGrade(3,this)">3 класс</div>
+      </div>
+      <div class="score-row">
+        <div class="score-item score-correct">
+          <div class="score-num" id="math-correct">0</div>
+          <div class="score-label">Верно</div>
+        </div>
+        <div class="score-item score-wrong">
+          <div class="score-num" id="math-wrong">0</div>
+          <div class="score-label">Ошибки</div>
+        </div>
+        <div class="score-item score-stars">
+          <div class="score-num" id="math-stars">0</div>
+          <div class="score-label">Звёзды</div>
+        </div>
+      </div>
+      <div class="math-problem">
+        <div class="problem-text" id="problem-text">5 + 3 = ?</div>
+        <div class="problem-hint" id="problem-hint">Введи ответ ниже</div>
+      </div>
+      <div class="feedback-msg" id="math-feedback"></div>
+      <div class="answer-area">
+        <input class="answer-input" id="math-answer" type="number" placeholder="?" inputmode="numeric" onkeydown="mathKeydown(event)">
+        <button class="btn btn-success" onclick="checkMath()">✓</button>
+      </div>
+      <button class="btn btn-ghost" onclick="newProblem()">Пропустить →</button>
+    </div>
+
+    <!-- MULT TABLE -->
+    <div id="math-mult" style="display:none;">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">Нажми на пример — потренируйся. Зелёный = выучено!</div>
+      <div class="mult-grid" id="mult-grid"></div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-primary" onclick="startMultTest()">🎯 Тест на скорость</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RUSSIAN ============ -->
+<div class="screen" id="russian">
+  <div class="screen-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <span class="icon">📝</span>
+    <h2>Русский язык</h2>
+  </div>
+  <div class="content">
+    <div class="tabs">
+      <div class="tab active" onclick="russianTab('words',this)">Словарные слова</div>
+      <div class="tab" onclick="russianTab('dictation',this)">Диктант</div>
+    </div>
+
+    <!-- WORDS -->
+    <div id="russian-words">
+      <div class="score-row">
+        <div class="score-item score-correct">
+          <div class="score-num" id="rus-correct">0</div>
+          <div class="score-label">Верно</div>
+        </div>
+        <div class="score-item score-wrong">
+          <div class="score-num" id="rus-wrong">0</div>
+          <div class="score-label">Ошибки</div>
+        </div>
+        <div class="score-item score-stars">
+          <div class="score-num" id="rus-stars">0</div>
+          <div class="score-label">Звёзды</div>
+        </div>
+      </div>
+      <div class="word-card">
+        <div class="word-display" id="word-display">_ _ _ _ _</div>
+        <div class="word-hint" id="word-hint">Собери слово из букв</div>
+        <div class="word-meaning" id="word-meaning"></div>
+      </div>
+      <div class="word-input-display" id="word-input-slots"></div>
+      <div class="feedback-msg" id="word-feedback"></div>
+      <div class="letter-btns" id="letter-btns"></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" style="flex:1" onclick="clearWordInput()">✗ Очистить</button>
+        <button class="btn btn-success" style="flex:1" onclick="checkWord()">✓ Проверить</button>
+      </div>
+    </div>
+
+    <!-- DICTATION -->
+    <div id="russian-dictation" style="display:none;">
+      <div class="card">
+        <div class="card-title">Режим диктанта</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Учитель называет слово вслух, ученик пишет в поле ниже.</p>
+        <div class="dictation-word" id="dict-word" style="filter:blur(8px);cursor:pointer;" onclick="showDictWord()" title="Нажми чтобы показать">МОЛОКО</div>
+        <div class="dictation-hint" id="dict-hint">👆 Нажми на слово, чтобы показать</div>
+        <input class="dictation-input" id="dict-input" type="text" placeholder="Введи слово..." onkeydown="dictKeydown(event)">
+        <div class="feedback-msg" id="dict-feedback"></div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-ghost btn-sm" style="flex:1" onclick="newDictWord()">Следующее →</button>
+          <button class="btn btn-success btn-sm" style="flex:1" onclick="checkDict()">✓ Проверить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ READING ============ -->
+<div class="screen" id="reading">
+  <div class="screen-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <span class="icon">📖</span>
+    <h2>Чтение</h2>
+  </div>
+  <div class="content">
+    <div id="reading-select">
+      <div style="font-size:15px;font-weight:700;margin-bottom:14px;">Выбери текст:</div>
+    </div>
+    <div id="reading-task" style="display:none;">
+      <div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar" style="width:100%"></div></div>
+      <div class="reading-text" id="reading-text-content"></div>
+      <div id="reading-questions"></div>
+      <button class="btn btn-primary" id="reading-check-btn" onclick="checkReading()" style="display:none">Проверить ответы</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GAME (HANGMAN) ============ -->
+<div class="screen" id="game">
+  <div class="screen-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <span class="icon">🎮</span>
+    <h2>Виселица</h2>
+  </div>
+  <div class="content">
+    <div class="score-row">
+      <div class="score-item score-correct">
+        <div class="score-num" id="game-wins">0</div>
+        <div class="score-label">Победы</div>
+      </div>
+      <div class="score-item score-wrong">
+        <div class="score-num" id="game-losses">0</div>
+        <div class="score-label">Поражения</div>
+      </div>
+      <div class="score-item score-stars">
+        <div class="score-num" id="game-stars">0</div>
+        <div class="score-label">Звёзды</div>
+      </div>
+    </div>
+    <svg class="hangman-svg" width="160" height="130" id="hangman-svg">
+      <line x1="20" y1="125" x2="140" y2="125" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60" y1="125" x2="60" y2="10" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60" y1="10" x2="105" y2="10" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+      <line x1="105" y1="10" x2="105" y2="28" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+      <!-- head --><circle id="hm-head" cx="105" cy="38" r="10" fill="none" stroke="#ff6b6b" stroke-width="2.5" style="display:none"/>
+      <!-- body --><line id="hm-body" x1="105" y1="48" x2="105" y2="80" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" style="display:none"/>
+      <!-- left arm --><line id="hm-larm" x1="105" y1="56" x2="88" y2="70" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" style="display:none"/>
+      <!-- right arm --><line id="hm-rarm" x1="105" y1="56" x2="122" y2="70" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" style="display:none"/>
+      <!-- left leg --><line id="hm-lleg" x1="105" y1="80" x2="90" y2="100" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" style="display:none"/>
+      <!-- right leg --><line id="hm-rleg" x1="105" y1="80" x2="120" y2="100" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" style="display:none"/>
+    </svg>
+    <div class="lives-row" id="lives-row"></div>
+    <div class="category-label" id="game-category"></div>
+    <div class="word-blanks" id="word-blanks"></div>
+    <div class="game-status" id="game-status" style="display:none"></div>
+    <div class="keyboard" id="keyboard"></div>
+    <button class="btn btn-primary" id="new-game-btn" onclick="startGame()" style="display:none">Новая игра</button>
+  </div>
+</div>
+
+<!-- ============ PROGRESS ============ -->
+<div class="screen" id="progress">
+  <div class="screen-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <span class="icon">📊</span>
+    <h2>Прогресс</h2>
+  </div>
+  <div class="content">
+    <div class="card" style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:48px;font-weight:800;color:var(--yellow)" id="prog-total-stars">0</div>
+      <div style="color:var(--muted);font-size:14px;">всего звёзд заработано</div>
+    </div>
+    <div class="prog-stat">
+      <div class="prog-stat-left"><span>➕</span> Математика</div>
+      <div class="prog-stat-right" style="color:var(--purple)" id="prog-math">0</div>
+    </div>
+    <div class="prog-stat">
+      <div class="prog-stat-left"><span>📝</span> Русский язык</div>
+      <div class="prog-stat-right" style="color:var(--blue)" id="prog-rus">0</div>
+    </div>
+    <div class="prog-stat">
+      <div class="prog-stat-left"><span>📖</span> Чтение</div>
+      <div class="prog-stat-right" style="color:var(--green)" id="prog-read">0</div>
+    </div>
+    <div class="prog-stat">
+      <div class="prog-stat-left"><span>🎮</span> Игра</div>
+      <div class="prog-stat-right" style="color:var(--red)" id="prog-game">0</div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--muted);margin:20px 0 12px;text-transform:uppercase;letter-spacing:1px;">Достижения</div>
+    <div class="achievements" id="achievements"></div>
+    <div style="margin-top:20px;">
+      <button class="btn btn-ghost btn-sm" onclick="resetProgress()">Сбросить прогресс</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal anim-pop">
+    <div class="modal-icon" id="modal-icon">🎉</div>
+    <h3 id="modal-title">Отлично!</h3>
+    <p id="modal-text">Ты заработал звезду!</p>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()" id="modal-cancel">Закрыть</button>
+      <button class="btn btn-primary" style="flex:1" onclick="closeModal()" id="modal-ok">Продолжить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const WORDS = [
+  {word:'МОЛОКО',hint:'Белый напиток',meaning:'Молочный продукт'},
+  {word:'ВОРОНА',hint:'Птица',meaning:'Чёрно-белая птица'},
+  {word:'МЕДВЕДЬ',hint:'Животное леса',meaning:'Большой бурый зверь'},
+  {word:'СОБАКА',hint:'Друг человека',meaning:'Домашнее животное'},
+  {word:'ВОРОБЕЙ',hint:'Маленькая птичка',meaning:'Городская птица'},
+  {word:'ЛИСИЦА',hint:'Хитрое животное',meaning:'Рыжий лесной зверь'},
+  {word:'ЗАЯЦ',hint:'Прыгает и боится',meaning:'Белый в зиму зверёк'},
+  {word:'ПЕТУХ',hint:'Кричит утром',meaning:'Домашняя птица'},
+  {word:'КОРОВА',hint:'Даёт молоко',meaning:'Домашнее животное'},
+  {word:'ДЕРЕВНЯ',hint:'Маленький населённый пункт',meaning:'Сельская местность'},
+  {word:'БЕРЕЗА',hint:'Дерево с белой корой',meaning:'Символ России'},
+  {word:'ЗЕМЛЯ',hint:'Планета',meaning:'Почва, грунт'},
+  {word:'СОРОКА',hint:'Болтливая птица',meaning:'Чёрно-белая птица'},
+  {word:'РЯБИНА',hint:'Ягоды красные',meaning:'Дерево с красными ягодами'},
+  {word:'ПАЛЬТО',hint:'Одежда',meaning:'Верхняя одежда'},
+  {word:'КАПУСТА',hint:'Овощ',meaning:'Белый листовой овощ'},
+  {word:'МОРКОВЬ',hint:'Оранжевый овощ',meaning:'Корнеплод'},
+  {word:'ОГУРЕЦ',hint:'Зелёный овощ',meaning:'Летний овощ'},
+  {word:'ПОМИДОР',hint:'Красный овощ',meaning:'Сочный овощ'},
+  {word:'УЧЕНИК',hint:'Тот кто учится',meaning:'Школьник'},
+];
+
+const HANGMAN_WORDS = [
+  {word:'КОТ',cat:'Животные'},
+  {word:'СЛОН',cat:'Животные'},
+  {word:'ТИГР',cat:'Животные'},
+  {word:'ВОЛК',cat:'Животные'},
+  {word:'КОНЬ',cat:'Животные'},
+  {word:'УТКА',cat:'Птицы'},
+  {word:'ОРЁЛ',cat:'Птицы'},
+  {word:'ЛЕБЕДЬ',cat:'Птицы'},
+  {word:'ЯБЛОКО',cat:'Фрукты'},
+  {word:'БАНАН',cat:'Фрукты'},
+  {word:'ЛИМОН',cat:'Фрукты'},
+  {word:'ГРУША',cat:'Фрукты'},
+  {word:'ШКОЛА',cat:'Учёба'},
+  {word:'КНИГА',cat:'Учёба'},
+  {word:'ТЕТРАДЬ',cat:'Учёба'},
+  {word:'КАРАНДАШ',cat:'Учёба'},
+  {word:'ОСЕНЬ',cat:'Природа'},
+  {word:'ВЕСНА',cat:'Природа'},
+  {word:'ЗИМА',cat:'Природа'},
+  {word:'ЛЕТО',cat:'Природа'},
+];
+
+const TEXTS = [
+  {
+    title: '🐱 Кот и мышь',
+    text: 'Жил-был кот по имени <strong>Рыжик</strong>. Он любил спать на тёплой печке. Однажды в дом пришла маленькая <strong>серая мышка</strong>. Она хотела найти еду. Кот открыл один глаз и посмотрел на неё. Мышка испугалась и убежала обратно в норку.',
+    questions: [
+      {q:'Как звали кота?', options:['Барсик','Рыжик','Мурзик','Пушок'], correct:1},
+      {q:'Где любил спать кот?', options:['На диване','На полу','На тёплой печке','На окне'], correct:2},
+      {q:'Какого цвета была мышка?', options:['Белого','Чёрного','Серого','Рыжего'], correct:2},
+      {q:'Что сделала мышка в конце?', options:['Осталась','Убежала в норку','Съела еду','Подружилась с котом'], correct:1},
+    ]
+  },
+  {
+    title: '🌿 Весна пришла',
+    text: 'Наступила <strong>весна</strong>. Растаял снег. На деревьях появились маленькие <strong>зелёные листочки</strong>. Птицы вернулись из тёплых стран и стали строить гнёзда. Дети вышли гулять без тёплых пальто. Всем было радостно и весело.',
+    questions: [
+      {q:'Какое время года описано?', options:['Лето','Осень','Зима','Весна'], correct:3},
+      {q:'Что растаяло?', options:['Лёд','Снег','Иней','Сосульки'], correct:1},
+      {q:'Что появилось на деревьях?', options:['Цветы','Плоды','Зелёные листочки','Птицы'], correct:2},
+      {q:'Откуда вернулись птицы?', options:['Из леса','Из тёплых стран','С юга города','С севера'], correct:1},
+    ]
+  },
+  {
+    title: '🐶 Верный друг',
+    text: 'У Вани была собака по кличке <strong>Дружок</strong>. Каждый день Ваня брал его на прогулку в <strong>парк</strong>. Дружок умел приносить палку и сидеть по команде. Однажды в парке потерялась маленькая девочка. Дружок учуял её запах и нашёл её за кустами. Все очень обрадовались.',
+    questions: [
+      {q:'Как звали собаку?', options:['Шарик','Бобик','Дружок','Рексик'], correct:2},
+      {q:'Куда Ваня водил Дружка?', options:['В лес','В парк','На речку','На стадион'], correct:1},
+      {q:'Кто потерялся в парке?', options:['Мальчик','Старушка','Маленькая девочка','Котёнок'], correct:2},
+      {q:'Как Дружок нашёл девочку?', options:['Увидел её','Услышал её','Учуял запах','Случайно'], correct:2},
+    ]
+  }
+];
+
+// ===== STATE =====
+let state = JSON.parse(localStorage.getItem('smartclass') || '{}');
+const defaultState = {
+  stars: { math:0, russian:0, reading:0, game:0 },
+  multLearned: [],
+  mathCorrect:0, mathWrong:0,
+  rusCorrect:0, rusWrong:0,
+  gameWins:0, gameLosses:0,
+  readingDone:[],
+};
+state = Object.assign({}, defaultState, state);
+if (!state.stars) state.stars = defaultState.stars;
+
+function save() { localStorage.setItem('smartclass', JSON.stringify(state)); }
+function totalStars() { return Object.values(state.stars).reduce((a,b)=>a+b,0); }
+function addStars(module, n) {
+  state.stars[module] = (state.stars[module]||0) + n;
+  save();
+  updateStarDisplays();
+}
+function updateStarDisplays() {
+  const t = totalStars();
+  document.getElementById('total-stars').textContent = t;
+  document.getElementById('prog-total-stars').textContent = t;
+  document.getElementById('prog-math').textContent = state.stars.math || 0;
+  document.getElementById('prog-rus').textContent = state.stars.russian || 0;
+  document.getElementById('prog-read').textContent = state.stars.reading || 0;
+  document.getElementById('prog-game').textContent = state.stars.game || 0;
+}
+
+// ===== NAVIGATION =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if (id === 'math')     initMath();
+  if (id === 'russian')  initRussian();
+  if (id === 'reading')  initReading();
+  if (id === 'game')     initGame();
+  if (id === 'progress') initProgress();
+  if (id === 'home')     updateStarDisplays();
+}
+function goHome() {
+  showScreenOnly('home');
+  updateStarDisplays();
+}
+
+// ===== MODAL =====
+function showModal(icon, title, text, okLabel='Продолжить') {
+  document.getElementById('modal-icon').textContent = icon;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-text').textContent = text;
+  document.getElementById('modal-ok').textContent = okLabel;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+// ===== MATH =====
+let mathGrade = 1;
+let currentProblem = null;
+let mathAnswered = false;
+
+function initMath() {
+  newProblem();
+  buildMultTable();
+  document.getElementById('math-correct').textContent = state.mathCorrect || 0;
+  document.getElementById('math-wrong').textContent = state.mathWrong || 0;
+  document.getElementById('math-stars').textContent = state.stars.math || 0;
+}
+
+function mathTab(tab, el) {
+  document.querySelectorAll('#math .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('math-examples').style.display = tab==='examples'?'block':'none';
+  document.getElementById('math-mult').style.display = tab==='mult'?'block':'none';
+}
+
+function setGrade(g, el) {
+  mathGrade = g;
+  document.querySelectorAll('.grade-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  newProblem();
+}
+
+function genProblem(grade) {
+  let a,b,op,ans;
+  if (grade === 1) {
+    op = Math.random()<0.5?'+':'-';
+    a = Math.floor(Math.random()*10)+1;
+    b = Math.floor(Math.random()*10)+1;
+    if (op==='-' && b>a) [a,b]=[b,a];
+    ans = op==='+'?a+b:a-b;
+  } else if (grade === 2) {
+    const ops = ['+','-','×'];
+    op = ops[Math.floor(Math.random()*ops.length)];
+    if (op==='+') { a=Math.floor(Math.random()*50)+10; b=Math.floor(Math.random()*50)+10; ans=a+b; }
+    else if (op==='-') { a=Math.floor(Math.random()*50)+20; b=Math.floor(Math.random()*a)+1; ans=a-b; }
+    else { a=Math.floor(Math.random()*9)+2; b=Math.floor(Math.random()*9)+2; ans=a*b; op='×'; }
+  } else {
+    const ops = ['+','-','×','÷'];
+    op = ops[Math.floor(Math.random()*ops.length)];
+    if (op==='+') { a=Math.floor(Math.random()*500)+100; b=Math.floor(Math.random()*500)+100; ans=a+b; }
+    else if (op==='-') { a=Math.floor(Math.random()*500)+200; b=Math.floor(Math.random()*a)+1; ans=a-b; }
+    else if (op==='×') { a=Math.floor(Math.random()*9)+2; b=Math.floor(Math.random()*9)+2; ans=a*b; }
+    else { b=Math.floor(Math.random()*9)+2; ans=Math.floor(Math.random()*9)+2; a=b*ans; }
+  }
+  return {a,b,op,ans};
+}
+
+function newProblem() {
+  currentProblem = genProblem(mathGrade);
+  const p = currentProblem;
+  document.getElementById('problem-text').textContent = `${p.a} ${p.op} ${p.b} = ?`;
+  document.getElementById('problem-hint').textContent = 'Введи ответ ниже';
+  const inp = document.getElementById('math-answer');
+  inp.value = '';
+  inp.className = 'answer-input';
+  inp.disabled = false;
+  const fb = document.getElementById('math-feedback');
+  fb.style.display = 'none';
+  mathAnswered = false;
+  inp.focus();
+}
+
+function checkMath() {
+  if (mathAnswered) { newProblem(); return; }
+  const inp = document.getElementById('math-answer');
+  const val = parseInt(inp.value);
+  if (isNaN(val)) { inp.classList.add('anim-shake'); setTimeout(()=>inp.classList.remove('anim-shake'),400); return; }
+  const fb = document.getElementById('math-feedback');
+  mathAnswered = true;
+  if (val === currentProblem.ans) {
+    inp.classList.add('correct');
+    fb.textContent = '✅ Правильно! Молодец!';
+    fb.className = 'feedback-msg correct';
+    fb.style.display = 'block';
+    state.mathCorrect = (state.mathCorrect||0)+1;
+    addStars('math',1);
+    document.getElementById('math-correct').textContent = state.mathCorrect;
+    document.getElementById('math-stars').textContent = state.stars.math;
+    save();
+    setTimeout(newProblem, 1200);
+  } else {
+    inp.classList.add('wrong');
+    inp.classList.add('anim-shake');
+    fb.textContent = `❌ Неверно. Правильный ответ: ${currentProblem.ans}`;
+    fb.className = 'feedback-msg wrong';
+    fb.style.display = 'block';
+    state.mathWrong = (state.mathWrong||0)+1;
+    document.getElementById('math-wrong').textContent = state.mathWrong;
+    save();
+    setTimeout(()=>{ inp.classList.remove('anim-shake'); newProblem(); }, 1800);
+  }
+}
+
+function mathKeydown(e) { if(e.key==='Enter') checkMath(); }
+
+// Mult table
+function buildMultTable() {
+  const grid = document.getElementById('mult-grid');
+  grid.innerHTML = '';
+  for (let a=2;a<=6;a++) for (let b=2;b<=6;b++) {
+    const key = `${a}x${b}`;
+    const div = document.createElement('div');
+    div.className = 'mult-cell' + (state.multLearned?.includes(key)?' learned':'');
+    div.innerHTML = `${a}×${b}<br><small>${a*b}</small>`;
+    div.onclick = () => { toggleMult(key, div); };
+    grid.appendChild(div);
+  }
+}
+
+function toggleMult(key, el) {
+  if (!state.multLearned) state.multLearned = [];
+  if (state.multLearned.includes(key)) {
+    state.multLearned = state.multLearned.filter(k=>k!==key);
+    el.classList.remove('learned');
+  } else {
+    state.multLearned.push(key);
+    el.classList.add('learned');
+    addStars('math', 1);
+  }
+  save();
+}
+
+function startMultTest() {
+  mathTab('examples', document.querySelectorAll('#math .tab')[0]);
+  const grade2 = document.querySelectorAll('.grade-btn')[1];
+  setGrade(2, grade2);
+  grade2.classList.add('active');
+  document.querySelectorAll('.grade-btn')[0].classList.remove('active');
+  showModal('🎯','Тест на умножение','Реши 10 примеров на умножение как можно быстрее!');
+}
+
+// ===== RUSSIAN =====
+let currentWord = null;
+let wordInput = [];
+let wordLetterBtns = [];
+let dictWordIndex = 0;
+let dictShown = false;
+
+function initRussian() {
+  newWord();
+  newDictWord();
+  document.getElementById('rus-correct').textContent = state.rusCorrect||0;
+  document.getElementById('rus-wrong').textContent = state.rusWrong||0;
+  document.getElementById('rus-stars').textContent = state.stars.russian||0;
+}
+
+function russianTab(tab, el) {
+  document.querySelectorAll('#russian .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('russian-words').style.display = tab==='words'?'block':'none';
+  document.getElementById('russian-dictation').style.display = tab==='dictation'?'block':'none';
+}
+
+function newWord() {
+  const idx = Math.floor(Math.random()*WORDS.length);
+  currentWord = WORDS[idx];
+  wordInput = [];
+  document.getElementById('word-display').textContent = currentWord.word.split('').map(()=>'_').join(' ');
+  document.getElementById('word-hint').textContent = currentWord.hint;
+  document.getElementById('word-meaning').textContent = '';
+  document.getElementById('word-feedback').style.display = 'none';
+  renderWordSlots();
+  renderLetterBtns();
+}
+
+function renderWordSlots() {
+  const container = document.getElementById('word-input-slots');
+  container.innerHTML = '';
+  const target = currentWord.word;
+  for (let i=0;i<target.length;i++) {
+    const slot = document.createElement('div');
+    slot.className = 'letter-slot' + (wordInput[i]?' filled':'');
+    slot.textContent = wordInput[i]||'';
+    slot.dataset.idx = i;
+    if (wordInput[i]) slot.onclick = () => removeLetterAt(i);
+    container.appendChild(slot);
+  }
+}
+
+function renderLetterBtns() {
+  const container = document.getElementById('letter-btns');
+  container.innerHTML = '';
+  const letters = currentWord.word.split('').sort(() => Math.random()-0.5);
+  const extra = 'АЕЁИОУЫЭЮЯ'.split('').sort(()=>Math.random()-0.5).slice(0,3);
+  const all = [...letters, ...extra].sort(()=>Math.random()-0.5);
+  wordLetterBtns = [];
+  all.forEach((l,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'letter-btn';
+    btn.textContent = l;
+    btn.dataset.btnIdx = i;
+    btn.onclick = () => addLetter(l, btn);
+    container.appendChild(btn);
+    wordLetterBtns.push(btn);
+  });
+}
+
+function addLetter(l, btn) {
+  if (wordInput.length >= currentWord.word.length) return;
+  wordInput.push(l);
+  btn.classList.add('used');
+  renderWordSlots();
+}
+
+function removeLetterAt(i) {
+  wordInput.splice(i,1);
+  renderWordSlots();
+  // re-enable a btn for that letter
+  const removed = currentWord.word[i] || '';
+  const btn = wordLetterBtns.find(b=>b.textContent===removed&&b.classList.contains('used'));
+  if(btn) btn.classList.remove('used');
+}
+
+function clearWordInput() {
+  wordInput = [];
+  wordLetterBtns.forEach(b=>b.classList.remove('used'));
+  renderWordSlots();
+}
+
+function checkWord() {
+  const formed = wordInput.join('');
+  const fb = document.getElementById('word-feedback');
+  const slots = document.querySelectorAll('#word-input-slots .letter-slot');
+  if (formed.length < currentWord.word.length) {
+    fb.textContent = '⚠️ Собери слово полностью!';
+    fb.className = 'feedback-msg wrong';
+    fb.style.display = 'block';
+    return;
+  }
+  if (formed === currentWord.word) {
+    slots.forEach(s=>s.classList.add('correct'));
+    fb.textContent = '✅ Правильно! Отличная работа!';
+    fb.className = 'feedback-msg correct';
+    fb.style.display = 'block';
+    document.getElementById('word-meaning').textContent = currentWord.meaning;
+    state.rusCorrect = (state.rusCorrect||0)+1;
+    addStars('russian',1);
+    document.getElementById('rus-correct').textContent = state.rusCorrect;
+    document.getElementById('rus-stars').textContent = state.stars.russian;
+    save();
+    setTimeout(newWord, 2000);
+  } else {
+    slots.forEach((s,i)=>{
+      if (wordInput[i]===currentWord.word[i]) s.classList.add('correct');
+      else s.classList.add('wrong');
+    });
+    fb.textContent = `❌ Неверно. Правильно: ${currentWord.word}`;
+    fb.className = 'feedback-msg wrong';
+    fb.style.display = 'block';
+    state.rusWrong = (state.rusWrong||0)+1;
+    document.getElementById('rus-wrong').textContent = state.rusWrong;
+    save();
+    setTimeout(newWord, 2200);
+  }
+}
+
+// Dictation
+function newDictWord() {
+  dictWordIndex = Math.floor(Math.random()*WORDS.length);
+  dictShown = false;
+  document.getElementById('dict-word').textContent = WORDS[dictWordIndex].word;
+  document.getElementById('dict-word').style.filter = 'blur(8px)';
+  document.getElementById('dict-hint').textContent = '👆 Нажми на слово, чтобы показать';
+  document.getElementById('dict-input').value = '';
+  document.getElementById('dict-input').className = 'dictation-input';
+  document.getElementById('dict-feedback').style.display = 'none';
+}
+
+function showDictWord() {
+  dictShown = true;
+  document.getElementById('dict-word').style.filter = 'none';
+  document.getElementById('dict-hint').textContent = '✏️ Теперь закрой слово и напиши его';
+}
+
+function checkDict() {
+  const inp = document.getElementById('dict-input');
+  const val = inp.value.trim().toUpperCase();
+  const correct = WORDS[dictWordIndex].word;
+  const fb = document.getElementById('dict-feedback');
+  if (!val) return;
+  if (val === correct) {
+    inp.style.borderColor = 'var(--green)';
+    fb.textContent = '✅ Правильно!';
+    fb.className = 'feedback-msg correct';
+    fb.style.display = 'block';
+    addStars('russian',1);
+    save();
+    setTimeout(newDictWord, 1500);
+  } else {
+    inp.style.borderColor = 'var(--red)';
+    fb.textContent = `❌ Ошибка. Правильно: ${correct}`;
+    fb.className = 'feedback-msg wrong';
+    fb.style.display = 'block';
+  }
+}
+
+function dictKeydown(e) { if(e.key==='Enter') checkDict(); }
+
+// ===== READING =====
+let readingAnswers = [];
+let readingTimerInterval = null;
+let readingCurrentText = null;
+
+function initReading() {
+  const sel = document.getElementById('reading-select');
+  sel.innerHTML = '<div style="font-size:15px;font-weight:700;margin-bottom:14px;">Выбери текст:</div>';
+  TEXTS.forEach((t,i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.cursor = 'pointer';
+    const done = state.readingDone?.includes(i);
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:16px;font-weight:700">${t.title}</div>
+      ${done?'<span style="color:var(--green)">✅</span>':''}
+    </div>
+    <div style="font-size:13px;color:var(--muted);margin-top:4px">${t.questions.length} вопроса</div>`;
+    card.onclick = () => startReading(i);
+    sel.appendChild(card);
+  });
+  document.getElementById('reading-select').style.display = 'block';
+  document.getElementById('reading-task').style.display = 'none';
+}
+
+function startReading(idx) {
+  readingCurrentText = idx;
+  readingAnswers = new Array(TEXTS[idx].questions.length).fill(null);
+  document.getElementById('reading-select').style.display = 'none';
+  document.getElementById('reading-task').style.display = 'block';
+  document.getElementById('reading-text-content').innerHTML = TEXTS[idx].text;
+  renderQuestions(idx);
+  document.getElementById('reading-check-btn').style.display = 'none';
+  startReadingTimer();
+}
+
+function renderQuestions(idx) {
+  const container = document.getElementById('reading-questions');
+  container.innerHTML = '';
+  TEXTS[idx].questions.forEach((q,qi) => {
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.innerHTML = `<div class="question-text">${qi+1}. ${q.q}</div>`;
+    const opts = document.createElement('div');
+    opts.className = 'answer-options';
+    q.options.forEach((opt,oi) => {
+      const div = document.createElement('div');
+      div.className = 'answer-option';
+      div.textContent = opt;
+      div.onclick = () => selectAnswer(qi, oi, div, block);
+      opts.appendChild(div);
+    });
+    block.appendChild(opts);
+    container.appendChild(block);
+  });
+}
+
+function selectAnswer(qi, oi, el, block) {
+  block.querySelectorAll('.answer-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  readingAnswers[qi] = oi;
+  if (readingAnswers.every(a=>a!==null)) {
+    document.getElementById('reading-check-btn').style.display = 'block';
+  }
+}
+
+function checkReading() {
+  clearInterval(readingTimerInterval);
+  const text = TEXTS[readingCurrentText];
+  let correct = 0;
+  const blocks = document.querySelectorAll('.question-block');
+  text.questions.forEach((q,i) => {
+    const opts = blocks[i].querySelectorAll('.answer-option');
+    opts.forEach((o,oi) => {
+      if (oi === q.correct) o.classList.add('correct-ans');
+      else if (oi === readingAnswers[i] && oi !== q.correct) o.classList.add('wrong-ans');
+    });
+    if (readingAnswers[i] === q.correct) correct++;
+  });
+  document.getElementById('reading-check-btn').style.display = 'none';
+  const stars = Math.round((correct/text.questions.length)*3);
+  addStars('reading', stars);
+  if (!state.readingDone) state.readingDone = [];
+  if (!state.readingDone.includes(readingCurrentText)) state.readingDone.push(readingCurrentText);
+  save();
+  setTimeout(()=>{
+    showModal('📖',`${correct} из ${text.questions.length} верно!`,
+      `Заработано звёзд: ${'⭐'.repeat(stars)||'пока нет'}`,'Назад к текстам');
+    document.getElementById('modal-ok').onclick = () => { closeModal(); initReading(); };
+  }, 500);
+}
+
+function startReadingTimer() {
+  const bar = document.getElementById('timer-bar');
+  let width = 100;
+  clearInterval(readingTimerInterval);
+  readingTimerInterval = setInterval(() => {
+    width -= 0.5;
+    bar.style.width = Math.max(0,width) + '%';
+    if (width <= 30) bar.style.background = 'var(--red)';
+    if (width <= 0) clearInterval(readingTimerInterval);
+  }, 500);
+}
+
+// ===== HANGMAN GAME =====
+const HM_PARTS = ['hm-head','hm-body','hm-larm','hm-rarm','hm-lleg','hm-rleg'];
+const MAX_LIVES = 6;
+let gameWord = '';
+let gameGuessed = [];
+let gameMisses = 0;
+let gameOver = false;
+
+function initGame() {
+  document.getElementById('game-wins').textContent = state.gameWins||0;
+  document.getElementById('game-losses').textContent = state.gameLosses||0;
+  document.getElementById('game-stars').textContent = state.stars.game||0;
+  startGame();
+}
+
+function startGame() {
+  const entry = HANGMAN_WORDS[Math.floor(Math.random()*HANGMAN_WORDS.length)];
+  gameWord = entry.word;
+  gameGuessed = [];
+  gameMisses = 0;
+  gameOver = false;
+  document.getElementById('game-category').textContent = `Категория: ${entry.cat}`;
+  document.getElementById('game-status').style.display = 'none';
+  document.getElementById('new-game-btn').style.display = 'none';
+  HM_PARTS.forEach(id=>document.getElementById(id).style.display='none');
+  renderBlanks();
+  renderLives();
+  renderKeyboard();
+}
+
+function renderBlanks() {
+  const container = document.getElementById('word-blanks');
+  container.innerHTML = '';
+  gameWord.split('').forEach(l => {
+    const div = document.createElement('div');
+    div.className = 'blank';
+    div.textContent = gameGuessed.includes(l) ? l : '';
+    container.appendChild(div);
+  });
+}
+
+function renderLives() {
+  const row = document.getElementById('lives-row');
+  row.innerHTML = '';
+  for (let i=0;i<MAX_LIVES;i++) {
+    const span = document.createElement('span');
+    span.textContent = i < (MAX_LIVES-gameMisses) ? '❤️' : '🖤';
+    row.appendChild(span);
+  }
+}
+
+function renderKeyboard() {
+  const container = document.getElementById('keyboard');
+  container.innerHTML = '';
+  'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('').forEach(l => {
+    const btn = document.createElement('button');
+    btn.className = 'key';
+    btn.textContent = l;
+    const hit = gameGuessed.includes(l) && gameWord.includes(l);
+    const miss = gameGuessed.includes(l) && !gameWord.includes(l);
+    if (hit) btn.classList.add('hit','disabled');
+    if (miss) btn.classList.add('miss','disabled');
+    btn.onclick = () => guessLetter(l);
+    container.appendChild(btn);
+  });
+}
+
+function guessLetter(l) {
+  if (gameOver || gameGuessed.includes(l)) return;
+  gameGuessed.push(l);
+  if (!gameWord.includes(l)) {
+    gameMisses++;
+    document.getElementById(HM_PARTS[gameMisses-1]).style.display='';
+  }
+  renderBlanks();
+  renderLives();
+  renderKeyboard();
+  const won = gameWord.split('').every(c=>gameGuessed.includes(c));
+  const lost = gameMisses >= MAX_LIVES;
+  if (won || lost) {
+    gameOver = true;
+    const status = document.getElementById('game-status');
+    status.style.display = 'block';
+    document.getElementById('new-game-btn').style.display = 'block';
+    if (won) {
+      status.textContent = '🎉 Ты победил!';
+      status.className = 'game-status win';
+      state.gameWins = (state.gameWins||0)+1;
+      document.getElementById('game-wins').textContent = state.gameWins;
+      addStars('game',2);
+      document.getElementById('game-stars').textContent = state.stars.game;
+    } else {
+      // reveal word
+      document.getElementById('word-blanks').querySelectorAll('.blank').forEach((d,i)=>{d.textContent=gameWord[i]; d.style.color='var(--red)';});
+      status.textContent = `😢 Слово было: ${gameWord}`;
+      status.className = 'game-status lose';
+      state.gameLosses = (state.gameLosses||0)+1;
+      document.getElementById('game-losses').textContent = state.gameLosses;
+    }
+    save();
+  }
+}
+
+// ===== PROGRESS =====
+const ACHIEVEMENTS = [
+  {icon:'🔢',name:'Первый пример',desc:'Реши 1 пример',check:()=>(state.mathCorrect>=1)},
+  {icon:'🧮',name:'Математик',desc:'Реши 20 примеров верно',check:()=>(state.mathCorrect>=20)},
+  {icon:'📖',name:'Словарик',desc:'Угадай 5 слов',check:()=>(state.rusCorrect>=5)},
+  {icon:'✍️',name:'Грамотей',desc:'Угадай 15 слов',check:()=>(state.rusCorrect>=15)},
+  {icon:'📚',name:'Читатель',desc:'Прочитай 1 текст',check:()=>((state.readingDone?.length||0)>=1)},
+  {icon:'🏆',name:'Чемпион',desc:'Выиграй 5 игр',check:()=>(state.gameWins>=5)},
+  {icon:'⭐',name:'Звёздный',desc:'Набери 50 звёзд',check:()=>(totalStars()>=50)},
+  {icon:'🌟',name:'Супер-ученик',desc:'Набери 100 звёзд',check:()=>(totalStars()>=100)},
+];
+
+function initProgress() {
+  updateStarDisplays();
+  const container = document.getElementById('achievements');
+  container.innerHTML = '';
+  ACHIEVEMENTS.forEach(a => {
+    const div = document.createElement('div');
+    const unlocked = a.check();
+    div.className = 'achievement' + (unlocked?'':' locked');
+    div.innerHTML = `<div class="ach-icon">${a.icon}</div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>`;
+    container.appendChild(div);
+  });
+}
+
+function resetProgress() {
+  if (confirm('Сбросить весь прогресс?')) {
+    state = Object.assign({}, defaultState);
+    save();
+    initProgress();
+    updateStarDisplays();
+  }
+}
+
+// ===== ONBOARDING =====
+function initBgStars() {
+  const c = document.getElementById('bg-stars');
+  if (!c) return;
+  ['✨','⭐','🌟','💫'].forEach((e, i) => {
+    for (let j = 0; j < 4; j++) {
+      const s = document.createElement('div');
+      s.className = 'bg-star';
+      s.textContent = e;
+      s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;
+        font-size:${12+Math.random()*14}px;
+        animation-delay:${Math.random()*3}s;
+        animation-duration:${2+Math.random()*2}s`;
+      c.appendChild(s);
+    }
+  });
+}
+
+function goToName() {
+  document.getElementById('welcome').classList.remove('active');
+  showScreenOnly('onboard-name');
+  setTimeout(() => document.getElementById('player-name-input').focus(), 300);
+}
+
+function submitName() {
+  const val = document.getElementById('player-name-input').value.trim();
+  if (!val) {
+    const f = document.getElementById('player-name-input');
+    f.classList.add('anim-shake');
+    setTimeout(() => f.classList.remove('anim-shake'), 400);
+    return;
+  }
+  state.playerName = val;
+  save();
+  document.getElementById('level-greeting').textContent = `${val}, в каком ты классе?`;
+  showScreenOnly('onboard-level');
+}
+
+function pickLevel(lvl) {
+  state.playerLevel = lvl;
+  state.onboarded = true;
+  save();
+  startLesson(LESSONS[lvl][0]);
+}
+
+function showScreenOnly(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ===== LESSON DATA =====
+const LESSONS = {
+  1: [{
+    id:'l1-1', title:'Урок 1', sub:'Счёт и сложение', module:'math',
+    qs:[
+      {e:'🍎+🍎',   t:'Сколько будет 1 + 1?',          h:'',                       a:['2','3','4','1'],           c:0},
+      {e:'🐱🐱🐱',  t:'Сколько котиков?',               h:'Посчитай внимательно',   a:['2','3','4','5'],           c:1},
+      {e:'🔢',       t:'Что больше: 4 или 6?',           h:'',                       a:['4','6','Они равны','?'],   c:1},
+      {e:'✏️+✏️✏️', t:'Сколько будет 1 + 2?',          h:'',                       a:['3','2','4','5'],           c:0},
+      {e:'🌟🌟🌟🌟🌟',t:'Сколько звёздочек?',          h:'Посчитай их!',            a:['4','6','5','3'],           c:2},
+    ]
+  }],
+  2: [{
+    id:'l2-1', title:'Урок 1', sub:'Сложение до 100', module:'math',
+    qs:[
+      {e:'🔢',t:'Сколько будет 10 + 5?',   h:'',a:['15','14','16','20'],c:0},
+      {e:'🔢',t:'Сколько будет 20 + 13?',  h:'',a:['33','32','34','30'],c:0},
+      {e:'🔢',t:'Сколько будет 50 − 20?',  h:'',a:['30','20','40','35'],c:0},
+      {e:'🔢',t:'Что больше: 45 или 54?',  h:'',a:['45','54','Равно','?'],c:1},
+      {e:'🔢',t:'Сколько будет 25 + 25?',  h:'',a:['50','45','55','40'],c:0},
+    ]
+  }],
+  3: [{
+    id:'l3-1', title:'Урок 1', sub:'Умножение', module:'math',
+    qs:[
+      {e:'✖️',t:'Сколько будет 3 × 4?',h:'',a:['12','11','13','14'],c:0},
+      {e:'✖️',t:'Сколько будет 5 × 5?',h:'',a:['25','20','30','10'],c:0},
+      {e:'✖️',t:'Сколько будет 6 × 3?',h:'',a:['18','16','20','21'],c:0},
+      {e:'➗',t:'Сколько будет 48 ÷ 6?',h:'',a:['8','6','9','7'],c:0},
+      {e:'✖️',t:'Сколько будет 7 × 8?',h:'',a:['56','54','58','52'],c:0},
+    ]
+  }],
+  4: [{
+    id:'l4-1', title:'Урок 1', sub:'Дроби', module:'math',
+    qs:[
+      {e:'📐',t:'Половина от 100 — это сколько?',  h:'',a:['50','25','75','10'],     c:0},
+      {e:'📐',t:'Как записать "одну четверть"?',   h:'',a:['1/4','1/2','2/4','4/1'],c:0},
+      {e:'📐',t:'3/4 — больше или меньше 1/2?',    h:'',a:['Больше','Меньше','Равно','?'],c:0},
+      {e:'📐',t:'Сколько будет 1/2 + 1/4?',        h:'',a:['3/4','2/6','1/2','1'],  c:0},
+      {e:'📐',t:'Периметр квадрата со стороной 5?',h:'',a:['20','25','15','10'],     c:0},
+    ]
+  }],
+};
+
+// ===== LESSON ENGINE =====
+let curLesson = null, lessonIdx = 0, lessonScore = 0, lessonDone = false;
+
+function startCurrentLesson() {
+  const lvl = state.playerLevel || 1;
+  startLesson(LESSONS[lvl][0]);
+}
+
+function updateHomeGreeting() {
+  const el = document.getElementById('home-greeting');
+  if (el && state.playerName) {
+    el.textContent = `Привет, ${state.playerName}! 👋`;
+  }
+}
+
+function startLesson(lesson) {
+  curLesson = lesson;
+  lessonIdx = 0;
+  lessonScore = 0;
+  lessonDone = false;
+  showScreenOnly('lesson');
+  renderQ();
+}
+
+function renderQ() {
+  const q = curLesson.qs[lessonIdx];
+  const total = curLesson.qs.length;
+
+  document.getElementById('les-prog').style.width = (lessonIdx / total * 100) + '%';
+  document.getElementById('les-counter').textContent = `${lessonIdx + 1} / ${total}`;
+
+  const card = document.getElementById('q-card');
+  card.classList.remove('anim-pop');
+  void card.offsetWidth;
+  card.classList.add('anim-pop');
+
+  document.getElementById('q-emoji').textContent = q.e;
+  document.getElementById('q-text').textContent = q.t;
+  document.getElementById('q-hint').textContent = q.h;
+  document.getElementById('lesson-fb').textContent = '';
+  document.getElementById('lesson-fb').className = 'lesson-fb';
+
+  const grid = document.getElementById('answers-grid');
+  grid.innerHTML = '';
+  q.a.forEach((ans, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ans-btn';
+    btn.textContent = ans;
+    btn.onclick = () => pickAnswer(i, btn);
+    grid.appendChild(btn);
+  });
+  lessonDone = false;
+}
+
+function pickAnswer(idx, btn) {
+  if (lessonDone) return;
+  lessonDone = true;
+
+  const q = curLesson.qs[lessonIdx];
+  document.querySelectorAll('.ans-btn').forEach(b => b.classList.add('ans-disabled'));
+
+  const fb = document.getElementById('lesson-fb');
+  if (idx === q.c) {
+    btn.classList.remove('ans-disabled');
+    btn.classList.add('ans-correct');
+    fb.textContent = '✅ Правильно! Молодец!';
+    fb.className = 'lesson-fb fb-ok';
+    lessonScore++;
+  } else {
+    btn.classList.remove('ans-disabled');
+    btn.classList.add('ans-wrong');
+    const allBtns = document.querySelectorAll('.ans-btn');
+    allBtns[q.c].classList.remove('ans-disabled');
+    allBtns[q.c].classList.add('ans-correct');
+    fb.textContent = `❌ Правильный ответ: ${q.a[q.c]}`;
+    fb.className = 'lesson-fb fb-no';
+  }
+  setTimeout(advanceLesson, 1400);
+}
+
+function advanceLesson() {
+  lessonIdx++;
+  if (lessonIdx >= curLesson.qs.length) showResult();
+  else renderQ();
+}
+
+function showResult() {
+  showScreenOnly('lesson-result');
+  const total = curLesson.qs.length;
+  const pct = lessonScore / total;
+  const stars = pct === 1 ? 3 : pct >= 0.6 ? 2 : pct > 0 ? 1 : 0;
+
+  const titles = {3:'🌟 Отлично!', 2:'👍 Хорошая работа!', 1:'💪 Стараешься!', 0:'🤔 Попробуй ещё раз'};
+  const subs   = {3:'Все ответы правильные!', 2:'Есть над чем поработать', 1:'Попробуй ещё раз!', 0:'Не сдавайся!'};
+
+  document.getElementById('res-mascot').textContent = stars === 3 ? '🎉' : stars >= 2 ? '🦉' : '💪';
+  document.getElementById('res-title').textContent  = titles[stars];
+  document.getElementById('res-sub').textContent    = subs[stars];
+  document.getElementById('res-score').textContent  = `${lessonScore}/${total}`;
+
+  const sc = document.getElementById('res-stars');
+  sc.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const s = document.createElement('div');
+    s.className = 'res-star';
+    s.textContent = i < stars ? '⭐' : '☆';
+    s.style.animationDelay = (0.5 + i * 0.2) + 's';
+    sc.appendChild(s);
+  }
+  if (stars > 0) addStars(curLesson.module, stars);
+  if (stars === 3) launchConfetti();
+}
+
+function retryLesson() { startLesson(curLesson); }
+
+function exitLesson() {
+  if (state.onboarded) goHome();
+  else showScreenOnly('onboard-level');
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const clr = ['#6c63ff','#4dabf7','#51cf66','#ffd43b','#ff6b6b','#f783ac','#ff922b'];
+  for (let i = 0; i < 70; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-dot';
+    const size = 8 + Math.random() * 8;
+    p.style.cssText = `left:${Math.random()*100}vw;top:-20px;
+      width:${size}px;height:${size}px;
+      background:${clr[Math.floor(Math.random()*clr.length)]};
+      border-radius:${Math.random()>.5?'50%':'3px'};
+      animation-duration:${1.5+Math.random()*2}s;
+      animation-delay:${Math.random()*.8}s`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 4000);
+  }
+}
+
+// ===== INIT =====
+initBgStars();
+updateStarDisplays();
+if (state.onboarded) {
+  showScreenOnly('home');
+  updateHomeGreeting();
+}
+// else: welcome screen is already active via HTML
+</script>
+</body>
+</html>

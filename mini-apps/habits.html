@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Трекер привычек</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #11998e, #38ef7d);
+    min-height: 100vh;
+    padding: 24px 15px;
+    color: #333;
+  }
+  .back { display: inline-flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.8); text-decoration: none; font-size: 14px; margin-bottom: 16px; }
+  .back:hover { color: white; }
+  .container { max-width: 560px; margin: 0 auto; background: #fff; border-radius: 20px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+  h1 { font-size: 24px; color: #222; margin-bottom: 4px; }
+  .subtitle { color: #888; font-size: 13px; margin-bottom: 20px; }
+  .add-form { display: flex; gap: 8px; margin-bottom: 24px; }
+  .add-form input { flex: 1; padding: 11px 14px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 15px; outline: none; font-family: inherit; }
+  .add-form input:focus { border-color: #11998e; }
+  .add-form select { padding: 11px 10px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 18px; background: white; outline: none; cursor: pointer; }
+  .add-form button { background: #11998e; color: white; border: none; padding: 0 18px; border-radius: 12px; font-size: 22px; cursor: pointer; }
+  .add-form button:hover { background: #0d7a72; }
+
+  .week-header {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 10px;
+    padding-left: 200px;
+  }
+  .week-days { display: flex; gap: 4px; justify-content: space-between; font-size: 11px; color: #aaa; text-align: center; }
+  .week-days span { width: 34px; }
+
+  .habit-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+  .habit-info { width: 190px; flex-shrink: 0; }
+  .habit-icon-name { display: flex; align-items: center; gap: 6px; }
+  .habit-icon { font-size: 20px; }
+  .habit-name { font-size: 15px; font-weight: 600; color: #333; }
+  .habit-streak { font-size: 11px; color: #11998e; font-weight: 700; margin-top: 2px; }
+  .days-grid { display: flex; gap: 4px; flex: 1; justify-content: space-between; }
+  .day-cell {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #f0f0f0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+    border: 2px solid transparent;
+  }
+  .day-cell.done { background: #11998e; }
+  .day-cell.today { border-color: #11998e; }
+  .day-cell:hover { transform: scale(1.1); }
+  .day-cell.future { opacity: 0.3; pointer-events: none; }
+  .delete-habit { background: transparent; border: none; color: #ddd; font-size: 18px; cursor: pointer; padding: 4px; border-radius: 6px; margin-left: 4px; }
+  .delete-habit:hover { color: #e74c3c; background: #ffe5e5; }
+  .empty { text-align: center; color: #aaa; padding: 30px; font-style: italic; }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Назад</a>
+<div class="container">
+  <h1>🔥 Трекер привычек</h1>
+  <div class="subtitle">Отмечай каждый день — строй серии!</div>
+
+  <form class="add-form" id="add-form">
+    <select id="habit-icon">
+      <option>💪</option><option>🏃</option><option>📚</option><option>💧</option>
+      <option>🥗</option><option>😴</option><option>🧘</option><option>🚿</option>
+      <option>✍️</option><option>🎵</option><option>🚗</option><option>🏠</option>
+    </select>
+    <input type="text" id="habit-input" placeholder="Название привычки" maxlength="30" required>
+    <button type="submit">+</button>
+  </form>
+
+  <div class="week-days" id="week-days"></div>
+  <div id="habits-list"></div>
+</div>
+
+<script>
+  const STORE = 'habitsData';
+  let data = JSON.parse(localStorage.getItem(STORE) || '{"habits":[]}');
+  function save() { localStorage.setItem(STORE, JSON.stringify(data)); }
+
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function keyForOffset(n) {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function dayLabel(n) {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.toLocaleDateString('ru-RU', { weekday: 'short' });
+  }
+
+  // 7 дней: 6 назад + сегодня
+  const offsets = [-6,-5,-4,-3,-2,-1,0];
+  const today = todayKey();
+
+  const weekDaysEl = document.getElementById('week-days');
+  weekDaysEl.className = 'week-days';
+  offsets.forEach(o => {
+    const s = document.createElement('span');
+    s.textContent = dayLabel(o);
+    weekDaysEl.appendChild(s);
+  });
+
+  function calcStreak(habit) {
+    let streak = 0;
+    const d = new Date();
+    while (true) {
+      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      if (habit.done[key]) { streak++; d.setDate(d.getDate()-1); }
+      else break;
+    }
+    return streak;
+  }
+
+  function render() {
+    const el = document.getElementById('habits-list');
+    el.innerHTML = '';
+    if (data.habits.length === 0) {
+      el.innerHTML = '<div class="empty">Добавь первую привычку ✨</div>';
+      return;
+    }
+    data.habits.forEach((habit, i) => {
+      const row = document.createElement('div');
+      row.className = 'habit-row';
+      const streak = calcStreak(habit);
+      row.innerHTML = `
+        <div class="habit-info">
+          <div class="habit-icon-name">
+            <span class="habit-icon">${habit.icon}</span>
+            <span class="habit-name"></span>
+          </div>
+          <div class="habit-streak">${streak > 0 ? '🔥 ' + streak + ' дн. подряд' : ''}</div>
+        </div>
+        <div class="days-grid"></div>
+        <button class="delete-habit" title="Удалить">✕</button>
+      `;
+      row.querySelector('.habit-name').textContent = habit.name;
+      const grid = row.querySelector('.days-grid');
+      offsets.forEach(o => {
+        const key = keyForOffset(o);
+        const cell = document.createElement('div');
+        cell.className = 'day-cell' + (habit.done[key] ? ' done' : '') + (key === today ? ' today' : '') + (o > 0 ? ' future' : '');
+        cell.textContent = habit.done[key] ? '✓' : '';
+        cell.addEventListener('click', () => {
+          if (!habit.done) habit.done = {};
+          habit.done[key] = !habit.done[key];
+          save(); render();
+        });
+        grid.appendChild(cell);
+      });
+      row.querySelector('.delete-habit').addEventListener('click', () => {
+        if (confirm(`Удалить привычку "${habit.name}"?`)) { data.habits.splice(i,1); save(); render(); }
+      });
+      el.appendChild(row);
+    });
+  }
+
+  document.getElementById('add-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('habit-input').value.trim();
+    const icon = document.getElementById('habit-icon').value;
+    if (!name) return;
+    data.habits.push({ name, icon, done: {} });
+    document.getElementById('habit-input').value = '';
+    save(); render();
+  });
+
+  render();
+</script>
+</body>
+</html>
